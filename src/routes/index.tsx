@@ -261,7 +261,7 @@ function MealsPage() {
 
       {storeQ.length >= 2 && (
         data.settings.storeId
-          ? <StoreSearch key={storeQ} disabled={false} order={data.orders.find((o) => o.status === "preview")} storeName={data.settings.storeQuery} initialQuery={storeQ} title={`Items at the store matching "${storeQ}"`} />
+          ? <StoreSearch key={storeQ} disabled={false} order={data.orders.find((o) => o.status === "preview")} storeName={data.settings.storeQuery} initialQuery={storeQ} title="Items at the store" />
           : <p className="text-sm text-muted-foreground">To search the store for individual items, <Link to="/settings" className="underline">pick your grocery store in Settings</Link>.</p>
       )}
 

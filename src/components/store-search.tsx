@@ -43,7 +43,7 @@ export function StoreSearch({ order: o, disabled, storeName, initialQuery, title
       {search.data && (
         search.data.length === 0 ? <p className="text-sm text-muted-foreground">No matches at this store.</p> : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Search results">
-            {search.data.map((it: StoreItem) => (
+            {search.data.map((base: StoreItem) => <ResultCard key={base.itemId} base={base} orderId={o?.id}>{(it) => (
               <li key={it.itemId} className="flex flex-col overflow-hidden rounded-2xl border bg-card">
                 <button type="button" className="flex flex-1 flex-col text-left" onClick={() => setOpen(it)} aria-label={`Details for ${it.name}`}>
                   <div className="relative aspect-square bg-muted">
@@ -67,13 +67,28 @@ export function StoreSearch({ order: o, disabled, storeName, initialQuery, title
                   </Button>
                 </div>
               </li>
-            ))}
+            )}</ResultCard>)}
           </ul>
         )
       )}
       <ItemDialog {...(pickLabel ? { pickLabel } : {})} item={open} {...(o ? { orderId: o.id } : {})} busy={busy} onClose={() => setOpen(null)} onAdd={addItem} />
     </section>
   );
+}
+
+/** Search results often lack photo and price; fill them from item-details (cached, shared with the dialog). */
+function ResultCard({ base, orderId, children }: { base: StoreItem; orderId?: string | undefined; children: (it: StoreItem) => React.ReactNode }) {
+  const details = useQuery({
+    queryKey: ["item", base.itemId],
+    queryFn: () => getItemDetails({ data: { ...(orderId ? { id: orderId } : {}), itemId: base.itemId } }),
+    enabled: !base.image || !base.price,
+    staleTime: 30 * 60_000,
+  });
+  const d = details.data;
+  if (!d) return <>{children(base)}</>;
+  const filled = Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== undefined && !["images", "options", "extra"].includes(k)));
+  const image = base.image ?? d.images[0] ?? d.image;
+  return <>{children({ ...filled, ...base, ...(base.price ? {} : d.price ? { price: d.price } : {}), ...(image ? { image } : {}) } as StoreItem)}</>;
 }
 
 function ItemDialog({ item, orderId, busy, onClose, onAdd, pickLabel }: { pickLabel?: string; item: StoreItem | null; orderId?: string; busy: boolean; onClose: () => void; onAdd: (it: StoreItem, qty: number) => void }) {

@@ -57,7 +57,7 @@ export function StoreSearch({ order: o, disabled, storeName, initialQuery, title
                     </p>
                     {it.brand && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{it.brand}</p>}
                     <p className="line-clamp-2 text-sm">{it.name}</p>
-                    <p className="text-xs text-muted-foreground">{[it.size, it.unitPrice, it.soldByWeight ? "sold by weight" : undefined].filter(Boolean).join(" · ")}</p>
+                    <p className="text-xs text-muted-foreground">{[it.size && !it.name.includes(it.size) ? it.size : undefined, it.unitPrice, it.soldByWeight ? "sold by weight" : undefined].filter(Boolean).join(" · ")}</p>
                     {it.outOfStock && <p className="text-xs font-medium text-destructive">Out of stock</p>}
                   </div>
                 </button>
@@ -81,14 +81,23 @@ function ResultCard({ base, orderId, children }: { base: StoreItem; orderId?: st
   const details = useQuery({
     queryKey: ["item", base.itemId],
     queryFn: () => getItemDetails({ data: { ...(orderId ? { id: orderId } : {}), itemId: base.itemId } }),
-    enabled: !base.image || !base.price,
+    enabled: !base.image || !base.price || !base.size,
     staleTime: 30 * 60_000,
   });
   const d = details.data;
-  if (!d) return <>{children(base)}</>;
+  if (!d) return <>{children(withSize(base))}</>;
   const filled = Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== undefined && !["images", "options", "extra"].includes(k)));
   const image = base.image ?? d.images[0] ?? d.image;
-  return <>{children({ ...filled, ...base, ...(base.price ? {} : d.price ? { price: d.price } : {}), ...(image ? { image } : {}) } as StoreItem)}</>;
+  // item-details (and the cart) often name the product with its size, e.g. "… Creamer (32 fl oz)".
+  const name = d.name && d.name.length > base.name.length && d.name.toLowerCase().includes(base.name.toLowerCase()) ? d.name : base.name;
+  return <>{children(withSize({ ...filled, ...base, name, ...(base.price ? {} : d.price ? { price: d.price } : {}), ...(image ? { image } : {}) } as StoreItem))}</>;
+}
+
+/** Puts the package size at the end of the title, as DoorDash's cart does, unless the name already has it. */
+function withSize(it: StoreItem): StoreItem {
+  const size = it.size?.trim();
+  if (!size || it.name.toLowerCase().includes(size.toLowerCase())) return it;
+  return { ...it, name: `${it.name} (${size})` };
 }
 
 function ItemDialog({ item, orderId, busy, onClose, onAdd, pickLabel }: { pickLabel?: string; item: StoreItem | null; orderId?: string; busy: boolean; onClose: () => void; onAdd: (it: StoreItem, qty: number) => void }) {

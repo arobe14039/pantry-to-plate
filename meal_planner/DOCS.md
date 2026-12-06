@@ -5,8 +5,11 @@ Weekly meal planner with pantry tracking and DoorDash grocery ordering.
 ## Install from GitHub
 1. In Home Assistant: Settings → Add-ons → Add-on Store → ⋮ → **Repositories**, add
    `https://github.com/arobe14039/pantry-to-plate`.
-2. Find **Pantry & Plate** in the store, install, start, then **Open Web UI**
-   (`http://homeassistant.local:8099`). For the sidebar, add a *Webpage* dashboard at that address.
+2. Find **Pantry & Plate** in the store, install, start, then turn on **Show in sidebar**.
+   Open **Meal Planner** from the sidebar. It runs through Home Assistant ingress, so it works
+   anywhere you can reach Home Assistant (local network, Nabu Casa, or a Cloudflare tunnel)
+   behind your Home Assistant sign-in. Direct port access is off by default; set a port under
+   **Network** only if you want it, and know that it skips Home Assistant sign-in.
 
 The image is built by GitHub Actions on every push to `main` and pulled from GitHub's
 container registry. After the first build, make the package public: GitHub → your profile →

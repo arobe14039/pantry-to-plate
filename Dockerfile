@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends jq curl ca-cert
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/.output ./.output
+COPY ingress-proxy.mjs ./ingress-proxy.mjs
 COPY run.sh /run.sh
 RUN chmod +x /run.sh
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 DATA_DIR=/data

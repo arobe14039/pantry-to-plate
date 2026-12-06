@@ -26,8 +26,10 @@ else export DD_CLI_MOCK=true; echo "dd-cli not found in $DD_DIR - running in tes
 [ -z "$TOKEN" ] && [ -n "$BIN" ] && echo "WARNING: dd_cli_access_token is empty; DoorDash calls will fail until you add one."
 
 export TICK_SECRET="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-node /app/.output/server/index.mjs &
+# The app listens on 3001; ingress-proxy.mjs on $PORT (3000) fronts it for HA ingress.
+PORT=3001 node /app/.output/server/index.mjs &
 APP=$!
+APP_PORT=3001 node /app/ingress-proxy.mjs &
 ( sleep 20; while kill -0 $APP 2>/dev/null; do
     curl -fsS -X POST -H "x-tick-secret: $TICK_SECRET" "http://127.0.0.1:${PORT:-3000}/api/public/tick" >/dev/null || true
     sleep 300

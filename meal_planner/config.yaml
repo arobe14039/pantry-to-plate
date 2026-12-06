@@ -1,5 +1,5 @@
 name: Pantry & Plate
-version: "0.1.0"
+version: "0.1.1"
 slug: meal_planner
 description: Weekly meal planner with pantry tracking and DoorDash grocery ordering via dd-cli.
 image: "ghcr.io/arobe14039/pantry-to-plate"
@@ -9,11 +9,14 @@ init: false
 startup: application
 boot: auto
 homeassistant_api: true
+ingress: true
+ingress_port: 3000
+panel_icon: mdi:food-variant
+panel_title: Meal Planner
 ports:
-  3000/tcp: 8099
+  3000/tcp: null
 ports_description:
-  3000/tcp: Meal planner web app
-webui: "http://[HOST]:[PORT:3000]/"
+  3000/tcp: Optional direct access without Home Assistant sign-in (leave blank to use the sidebar)
 map:
   - share:ro
 options:

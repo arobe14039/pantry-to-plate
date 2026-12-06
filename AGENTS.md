@@ -41,4 +41,5 @@ use the editor.
 - Add-on Docker build sets ADDON_BUILD=1 so vite.config.ts targets the nitro node-server preset.
 - Preview choices (scheduled slot, Priority, card, credits) live in Order.choices and go to submit unchanged via orderFlags(); --card-id and --priority are ASAP-only, per dd-cli help.
 - Tracking: order status timing fields are stored in Order.tracking and stage changes in Order.history; the UI polls every 15s while processing and every 60s while delivering, the add-on tick covers the rest.
+- HA ingress: add-on builds use vite base /__ib__/; ingress-proxy.mjs (port 3000, app on 3001) rewrites that placeholder to X-Ingress-Path in text responses, because the ingress path is only known per request. Keep asset/head URLs based on import.meta.env.BASE_URL.
 - Weeks start on Sunday (weekStartOf) so a weekend reminder plans the coming week.

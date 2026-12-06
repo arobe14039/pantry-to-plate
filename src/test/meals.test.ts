@@ -62,3 +62,16 @@ describe("DoorDash order status", () => {
     expect(mapDdStatus("cancelled")).toBe("cancelled");
   });
 });
+
+import { trackStep } from "@/lib/meals";
+describe("trackStep", () => {
+  it("follows DoorDash's delivery stages", () => {
+    expect(trackStep("pending")).toBe(-1);
+    expect(trackStep("placed")).toBe(0);
+    expect(trackStep("store_confirmed")).toBe(1);
+    expect(trackStep("dasher_at_store")).toBe(2);
+    expect(trackStep("picked_up")).toBe(3);
+    expect(trackStep("dasher_nearby")).toBe(3);
+    expect(trackStep("completed")).toBe(4);
+  });
+});

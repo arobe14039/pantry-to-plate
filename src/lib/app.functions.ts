@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { weekStartOf, type Order } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, buildCart, checkoutUrl, DdError, defaultCardName, isMock, previewOrder, submitOrder as ddSubmit } from "./doordash.server";
+import { authStatus, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -72,6 +72,62 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const getDoorDashStatus = createServerFn({ method: "GET" }).handler(() => authStatus());
 
+/** Sign-in, saved cards and saved addresses for the Settings page. */
+export const getDoorDashAccount = createServerFn({ method: "GET" }).handler(async () => {
+  const auth = await authStatus();
+  if (!auth.ok) return { auth, cards: [], addresses: [] };
+  const [cards, addresses] = await Promise.all([listCards().catch(() => []), listAddresses().catch(() => [])]);
+  return { auth, cards, addresses };
+});
+
+export const setDoorDashDefault = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ kind: z.enum(["card", "address"]), id: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    if (data.kind === "card") await setDefaultCard(data.id);
+    else await setDefaultAddress(data.id);
+  });
+
+/** Stores a preview on the order. Scheduled previews name no card, so name the default. */
+async function applyPreview(id: string, p: Preview, opts: PreviewOpts & { scheduledLabel?: string }) {
+  const cardName = p.cardName ?? (await defaultCardName().catch(() => undefined));
+  await patchOrder(id, (o) => {
+    const { cardName: _c, cardId, ...rest } = p;
+    Object.assign(o, rest);
+    if (cardName) o.cardName = cardName; else delete o.cardName;
+    if (cardId) o.cardId = cardId; else delete o.cardId;
+    o.choices = {
+      ...(opts.scheduledTime ? { scheduledTime: opts.scheduledTime } : {}),
+      ...(opts.scheduledLabel ? { scheduledLabel: opts.scheduledLabel } : {}),
+      ...(opts.priority && !opts.scheduledTime ? { priority: true } : {}),
+      ...(opts.noCredits ? { noCredits: true } : {}),
+      ...(cardId ? { cardId } : {}),
+    };
+  });
+}
+
+/** Re-prices the preview for a delivery time, Priority, card or credits choice. Nothing is bought. */
+export const updatePreview = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({
+    id: z.string(),
+    scheduledTime: z.string().max(40).optional(),
+    scheduledLabel: z.string().max(80).optional(),
+    priority: z.boolean().optional(),
+    noCredits: z.boolean().optional(),
+    cardId: z.string().max(200).optional(),
+  }).parse(d))
+  .handler(async ({ data }) => {
+    const o = (await readData()).orders.find((x) => x.id === data.id);
+    if (!o || o.status !== "preview" || !o.cartUuid) throw new Error("This order can't be changed any more.");
+    const opts: PreviewOpts = {
+      ...(data.scheduledTime ? { scheduledTime: data.scheduledTime } : {}),
+      ...(data.priority ? { priority: true } : {}),
+      ...(data.noCredits ? { noCredits: true } : {}),
+      ...(data.cardId ? { cardId: data.cardId } : {}),
+    };
+    const p = await previewOrder(o.cartUuid, opts);
+    await applyPreview(data.id, p, { ...opts, ...(data.scheduledLabel ? { scheduledLabel: data.scheduledLabel } : {}) });
+  });
+
 /** Approval 1 (the list): builds a DoorDash cart and prices it. Nothing is bought here. */
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ lines: z.array(lineSchema).min(1) }).parse(d))
@@ -92,11 +148,8 @@ export const createOrder = createServerFn({ method: "POST" })
       const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts);
       await patchOrder(id, (o) => Object.assign(o, { storeId: cart.storeId, storeName: cart.storeName, cartUuid: cart.cartUuid, matched: cart.matched, notes: cart.notes }));
       const p = await previewOrder(cart.cartUuid);
-      const cardName = p.cardName ?? (await defaultCardName().catch(() => undefined));
-      await patchOrder(id, (o) => {
-        Object.assign(o, { status: "preview", ...p, ...(cardName ? { cardName } : {}) });
-        o.log.push("Preview ready");
-      });
+      await applyPreview(id, p, {});
+      await patchOrder(id, (o) => { o.status = "preview"; o.log.push("Preview ready"); });
       await notify(before.settings.notifyService, "Grocery cart ready", `${cart.storeName}: ${p.total} before tip. Open Pantry & Plate to approve.`);
     } catch (e) {
       await patchOrder(id, (o) => { o.status = "failed"; o.log.push(errMsg(e)); });
@@ -118,8 +171,15 @@ export const approveOrder = createServerFn({ method: "POST" })
     });
     if (!o?.cartUuid) throw new Error("This order isn't ready to approve.");
     try {
-      const uuid = await ddSubmit(o.cartUuid, data.tipCents, o.cardId);
-      await patchOrder(o.id, (x) => Object.assign(x, { status: "processing", ddOrderId: uuid, log: [...x.log, `Submitted to DoorDash: ${uuid}`] }));
+      const c = o.choices ?? {};
+      const tip = o.fulfillment === "PICKUP" ? 0 : data.tipCents; // pickup has no Dasher
+      const uuid = await ddSubmit(o.cartUuid, tip, {
+        ...(c.scheduledTime ? { scheduledTime: c.scheduledTime } : {}),
+        ...(c.priority ? { priority: true } : {}),
+        ...(c.noCredits ? { noCredits: true } : {}),
+        ...(o.cardId ? { cardId: o.cardId } : {}),
+      });
+      await patchOrder(o.id, (x) => Object.assign(x, { status: "processing", ddOrderId: uuid, submittedAt: new Date().toISOString(), history: [{ status: "submitted", at: new Date().toISOString() }], log: [...x.log, `Submitted to DoorDash: ${uuid}`] }));
       await refreshOrderStatus(o.id);
     } catch (e) {
       const code = e instanceof DdError ? e.code : "unknown";

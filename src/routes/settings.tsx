@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAction } from "@/hooks/use-action";
-import { getDoorDashStatus, saveSettings } from "@/lib/app.functions";
+import { getDoorDashAccount, saveSettings, setDoorDashDefault } from "@/lib/app.functions";
 import { stateQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/settings")({
@@ -30,7 +31,14 @@ function SettingsPage() {
   const { data } = useSuspenseQuery(stateQuery);
   const save = useAction(saveSettings, "Settings saved");
   const [s, setS] = useState(data.settings);
-  const dd = useQuery({ queryKey: ["dd-auth"], queryFn: () => getDoorDashStatus() });
+  const dd = useQuery({ queryKey: ["dd-account"], queryFn: () => getDoorDashAccount() });
+  const qc = useQueryClient();
+  const setDefault = useMutation({
+    mutationFn: (v: { kind: "card" | "address"; id: string }) => setDoorDashDefault({ data: v }),
+    onSuccess: () => { toast.success("DoorDash default updated"); return qc.invalidateQueries({ queryKey: ["dd-account"] }); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't update DoorDash"),
+  });
+  const auth = dd.data?.auth;
   const [dislikes, setDislikes] = useState(data.settings.dislikes.join(", "));
 
   return (
@@ -93,14 +101,38 @@ function SettingsPage() {
       <section className="space-y-3 rounded-2xl border bg-card p-4">
         <h2 className="font-display text-lg font-semibold">DoorDash</h2>
         <p className="text-sm" data-testid="dd-status">
-          {dd.isPending ? "Checking connection…" : dd.data?.ok
-            ? data.mock ? "Test mode: orders are simulated." : `Sign-in token found${dd.data.expiresAt ? `, expires ${new Date(dd.data.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
-            : dd.data?.message ?? "Not connected."}
+          {dd.isPending ? "Checking connection…" : auth?.ok
+            ? data.mock ? "Test mode: orders are simulated." : `Signed in${auth.expiresAt ? ` until ${new Date(auth.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
+            : auth?.message ?? "Not connected."}
         </p>
+        {dd.data && dd.data.addresses.length > 0 && (
+          <div className="space-y-1.5">
+            <Label htmlFor="dd-address">Deliver to</Label>
+            <select id="dd-address" className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={setDefault.isPending}
+              value={dd.data.addresses.find((a) => a.isDefault)?.id ?? ""}
+              onChange={(e) => setDefault.mutate({ kind: "address", id: e.target.value })}>
+              {!dd.data.addresses.some((a) => a.isDefault) && <option value="">Choose an address</option>}
+              {dd.data.addresses.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+            </select>
+            <p className="text-xs text-muted-foreground">Changes your DoorDash default address for every order.</p>
+          </div>
+        )}
+        {dd.data && dd.data.cards.length > 0 && (
+          <div className="space-y-1.5">
+            <Label htmlFor="dd-card">Default card</Label>
+            <select id="dd-card" className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={setDefault.isPending}
+              value={dd.data.cards.find((c) => c.isDefault)?.id ?? ""}
+              onChange={(e) => setDefault.mutate({ kind: "card", id: e.target.value })}>
+              {!dd.data.cards.some((c) => c.isDefault) && <option value="">Choose a card</option>}
+              {dd.data.cards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <p className="text-xs text-muted-foreground">You can still pick a different card on each order.</p>
+          </div>
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="store">Preferred store (optional)</Label>
           <Input id="store" placeholder="e.g. Safeway, Whole Foods" value={s.storeQuery === "grocery" ? "" : s.storeQuery} onChange={(e) => setS({ ...s, storeQuery: e.target.value })} />
-          <p className="text-xs text-muted-foreground">Leave empty to let DoorDash pick a nearby grocery store. Delivery goes to your DoorDash default address.</p>
+          <p className="text-xs text-muted-foreground">Leave empty to let DoorDash pick a nearby grocery store.</p>
         </div>
       </section>
 

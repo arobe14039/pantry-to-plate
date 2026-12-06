@@ -39,4 +39,6 @@ use the editor.
 - Orders need two user approvals (list, then price preview) before `order submit`; never auto-submit.
 - Notifications go through the HA Supervisor API (src/lib/ha.server.ts); the reminder loop in run.sh calls /api/public/tick with a per-boot TICK_SECRET.
 - Add-on Docker build sets ADDON_BUILD=1 so vite.config.ts targets the nitro node-server preset.
+- Preview choices (scheduled slot, Priority, card, credits) live in Order.choices and go to submit unchanged via orderFlags(); --card-id and --priority are ASAP-only, per dd-cli help.
+- Tracking: order status timing fields are stored in Order.tracking and stage changes in Order.history; the UI polls every 15s while processing and every 60s while delivering, the add-on tick covers the rest.
 - Weeks start on Sunday (weekStartOf) so a weekend reminder plans the coming week.

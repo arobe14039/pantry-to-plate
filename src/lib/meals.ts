@@ -32,6 +32,34 @@ export type OrderStatus =
   | "cancelled"
   | "failed"; // never reached DoorDash or the cart couldn't be built
 export type MatchedItem = { requested: string; name: string; quantity: number; price?: string };
+/** A line of the priced cart (quote.store_order_cart.orders[].order_items[]). */
+export type QuotedItem = { name: string; quantity: number; unitPrice?: string };
+/** A scheduled delivery window from quote.delivery_availability.available_days[]. */
+export type DeliverySlot = { day: string; label: string; iso: string; start?: string; end?: string };
+export type Delivery = {
+  asapAvailable: boolean;
+  asapEta?: string; // e.g. "35-50 min"
+  scheduledAvailable: boolean;
+  slots: DeliverySlot[];
+  priority?: { title: string; message?: string };
+  inRegion: boolean;
+};
+export type TipOption = { percent?: number; cents: number };
+/** What `order status` says about timing. ISO strings. */
+export type Tracking = {
+  quotedAt?: string;
+  windowStart?: string;
+  windowEnd?: string;
+  deliveredAt?: string;
+  message?: string;
+  lateReason?: string;
+  cancellationReason?: string;
+  checkedAt: string;
+};
+export type StatusEvent = { status: string; at: string };
+export type ReceiptLine = { name: string; requested?: number; fulfilled?: number; price?: string };
+/** Delivery choices the user made on the preview; the same values go to submit. */
+export type OrderChoices = { scheduledTime?: string; scheduledLabel?: string; priority?: boolean; noCredits?: boolean; cardId?: string };
 export type Order = {
   id: string;
   weekStart: string;
@@ -49,7 +77,20 @@ export type Order = {
   cardName?: string;
   cardId?: string;
   suggestedTipCents?: number;
+  tipOptions?: TipOption[];
   tipCents?: number;
+  items?: QuotedItem[];
+  delivery?: Delivery;
+  choices?: OrderChoices;
+  pinRequired?: boolean;
+  dashpass?: boolean;
+  credits?: string; // credits applied, display string
+  promos?: string[];
+  fulfillment?: string; // DELIVERY | PICKUP
+  submittedAt?: string;
+  tracking?: Tracking;
+  history?: StatusEvent[];
+  receipt?: ReceiptLine[];
   ddOrderId?: string;
   ddStatus?: string;
   checkoutUrl?: string;
@@ -193,3 +234,35 @@ export function mapDdStatus(dd: string): OrderStatus {
   if (dd === "action_required" || dd === "order_declined") return "needs_action";
   return "placed";
 }
+
+/** Progress steps shown on an order, in DoorDash's order. */
+export const TRACK_STEPS = ["Ordered", "Store confirmed", "Shopping", "On the way", "Delivered"] as const;
+
+/** Index into TRACK_STEPS for a DoorDash status; -1 while still processing. */
+export function trackStep(dd: string | undefined): number {
+  switch (dd) {
+    case "placed": case "scheduled": return 0;
+    case "store_confirmed": return 1;
+    case "dasher_assigned": case "dasher_at_store": case "ready_for_pickup": return 2;
+    case "picked_up": case "dasher_nearby": return 3;
+    case "completed": return 4;
+    default: return -1;
+  }
+}
+
+/** Plain-language line for each DoorDash status. */
+export const DD_STATUS_TEXT: Record<string, string> = {
+  pending: "DoorDash is processing your payment",
+  placed: "Order placed",
+  scheduled: "Scheduled for later",
+  store_confirmed: "The store confirmed your order",
+  dasher_assigned: "A Dasher is heading to the store",
+  dasher_at_store: "Your Dasher is shopping at the store",
+  ready_for_pickup: "Ready at the store",
+  picked_up: "On the way to you",
+  dasher_nearby: "Your Dasher is almost there",
+  completed: "Delivered",
+  cancelled: "Cancelled",
+  action_required: "DoorDash needs you to verify the order",
+  order_declined: "DoorDash declined the order",
+};

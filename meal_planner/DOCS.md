@@ -25,13 +25,19 @@ DoorDash CLI is waitlist-only; your DoorDash account must be approved for it.
 4. Tokens last about 72 hours. When an order says your sign-in expired, repeat steps 2–3.
 
 Orders go to your DoorDash **default address** and are charged to the card the price preview names
-(or your default payment method). Change those in the DoorDash app.
+(or your default payment method). You can change the default address and card in the app's Settings.
 
 How an order runs: the app sends your list to `build-grocery-list`, puts the matched items in a cart
 (`cart add-items`), prices it (`order preview`), and waits for you. Only when you press Approve does it run
 `order submit` with the tip you chose, then follows `order status` until DoorDash confirms. Items DoorDash
 couldn't find are listed on the order. If DoorDash needs you to finish something (verification,
 age-restricted items), the order shows an **Open in DoorDash** button.
+
+On the preview you choose the delivery time (ASAP, Priority when offered, or a scheduled window), the card,
+whether to use DoorDash credits, and the Dasher tip; the same choices go to `order submit`. Once placed, the
+order shows its delivery window, a progress bar and a timeline, and you get phone notifications when it's
+placed, picked up, nearby, delivered or cancelled. After delivery the app reads `order receipt` and flags
+anything delivered short.
 
 ## Reminders
 In the app's Settings, enter your notify service (e.g. `mobile_app_pixel_8`). You get a phone notification

@@ -5,7 +5,7 @@
 // Without a dd-cli binary (e.g. the Lovable preview) it answers with realistic fixtures.
 import { execFile } from "node:child_process";
 import { access, constants } from "node:fs/promises";
-import { purchaseQuantity, type Ingredient, type MatchedItem } from "./meals";
+import { purchaseQuantity, type Delivery, type DeliverySlot, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
 
 const BIN = () => process.env["DD_CLI_PATH"] ?? "dd-cli";
 const INTENT =
@@ -131,52 +131,148 @@ export async function buildCart(items: Ingredient[], storePref: string, ownCarts
 export type Preview = {
   total: string;
   breakdown: { label: string; amount: string }[];
+  items: QuotedItem[];
+  delivery: Delivery;
   address?: string;
   cardName?: string;
   cardId?: string;
   suggestedTipCents?: number;
+  tipOptions: TipOption[];
+  pinRequired: boolean;
+  dashpass: boolean;
+  credits?: string;
+  promos: string[];
+  fulfillment?: string;
 };
 
-export async function previewOrder(cartUuid: string): Promise<Preview> {
-  const r = body(await dd(["order", "preview", "--cart-uuid", cartUuid]));
+export type PreviewOpts = { cardId?: string; scheduledTime?: string; priority?: boolean; noCredits?: boolean };
+
+/** Flags shared by preview and submit; submit must get the SAME values (see `order submit --help`). */
+function orderFlags(o: PreviewOpts): string[] {
+  const f: string[] = [];
+  if (o.scheduledTime) f.push("--scheduled-time", o.scheduledTime);
+  else if (o.priority) f.push("--priority"); // Priority is ASAP-only
+  if (o.noCredits) f.push("--no-apply-credits");
+  if (o.cardId && !o.scheduledTime) f.push("--card-id", o.cardId); // --card-id is ASAP-only
+  return f;
+}
+
+const money = (v: unknown) => str(obj(v)["display_string"]);
+
+export async function previewOrder(cartUuid: string, opts: PreviewOpts = {}): Promise<Preview> {
+  const r = body(await dd(["order", "preview", "--cart-uuid", cartUuid, ...orderFlags(opts)]));
+  if (r["success"] === false) throw new DdError(str(r["message"]) ?? "DoorDash couldn't price this cart.", "tool", 7);
   const quote = obj(r["quote"]);
-  const total = str(obj(quote["net_total_before_tip"])["display_string"]) ?? "see DoorDash";
-  const breakdown = arr(quote["line_items"]).map((l) => ({
-    label: str(l["label"]) ?? "",
-    amount: str(obj(l["final_money"])["display_string"]) ?? "",
-  }));
+  const total = money(quote["net_total_before_tip"]) ?? "see DoorDash";
+  const breakdown = arr(quote["line_items"]).map((l) => ({ label: str(l["label"]) ?? "", amount: money(l["final_money"]) ?? "" }));
+
+  const cart = obj(quote["store_order_cart"]);
+  const items: QuotedItem[] = arr(cart["orders"]).flatMap((o) => arr(o["order_items"])).map((e) => {
+    const unitPrice = money(e["unit_price_monetary_fields"]);
+    return { name: str(obj(e["item"])["name"]) ?? str(e["name"]) ?? "Item", quantity: Number(e["quantity"] ?? 1), ...(unitPrice ? { unitPrice } : {}) };
+  });
+
+  const da = obj(quote["delivery_availability"]);
+  const slots: DeliverySlot[] = arr(da["available_days"]).flatMap((day) => {
+    const t = obj(day["day_timestamp"]);
+    const dayKey = [t["year"], t["month"], t["day"]].map((n) => String(n ?? "").padStart(2, "0")).join("-");
+    return arr(day["time_windows"]).flatMap((w) => {
+      const iso = str(w["midpoint_timestamp"]) ?? str(w["range_min"]);
+      if (!iso) return [];
+      const start = str(w["range_min"]);
+      const end = str(w["range_max"]);
+      return [{ day: dayKey, label: str(w["display_string"]) ?? iso, iso, ...(start ? { start } : {}), ...(end ? { end } : {}) }];
+    });
+  });
+  const prio = arr(da["delivery_options"]).find((d) => d["delivery_option_type"] === "PRIORITY");
+  const asapEta = str(da["asap_minutes_range_string"]);
+  const prioMsg = prio ? str(prio["option_quote_message"]) : undefined;
+  const delivery: Delivery = {
+    asapAvailable: da["asap_available"] !== false,
+    ...(asapEta ? { asapEta } : {}),
+    scheduledAvailable: da["scheduled_delivery_available"] === true,
+    slots,
+    ...(prio ? { priority: { title: str(prio["option_title"]) ?? "Priority delivery", ...(prioMsg ? { message: prioMsg } : {}) } } : {}),
+    inRegion: da["is_within_delivery_region"] !== false,
+  };
+
   const tipGroup = arr(quote["tips_suggestion_details"])[0];
+  const tipOptions: TipOption[] = [];
   let suggestedTipCents: number | undefined;
   if (tipGroup) {
+    const vals = arr(tipGroup["percentage_to_amount_monetary_values"]);
+    const pcts = Array.isArray(tipGroup["percentage_values"]) ? (tipGroup["percentage_values"] as unknown[]) : [];
+    vals.forEach((v, i) => {
+      if (typeof v["unit_amount"] !== "number") return;
+      const pct = pcts[i];
+      tipOptions.push({ cents: v["unit_amount"], ...(typeof pct === "number" ? { percent: pct } : {}) });
+    });
     const idx = Number(tipGroup["default_index"]);
-    const val = arr(tipGroup["percentage_to_amount_monetary_values"])[idx];
-    if (val && typeof val["unit_amount"] === "number") suggestedTipCents = val["unit_amount"];
+    const def = vals[idx];
+    if (def && typeof def["unit_amount"] === "number") suggestedTipCents = def["unit_amount"];
   }
+
+  const creditAmt = obj(obj(quote["credit_details"])["total_credits_applied"]);
+  const credits = typeof creditAmt["unit_amount"] === "number" && creditAmt["unit_amount"] > 0 ? str(creditAmt["display_string"]) : undefined;
+  const promos = [
+    ...arr(quote["promotions"]).map((p) => str(p["title"])),
+    ...arr(quote["discount_banner_details"]).map((p) => str(p["discount_details_message"])),
+  ].filter((x): x is string => !!x);
+
   const pm = obj(r["payment_method"]);
   const address = str(obj(quote["delivery_address"])["printable_address"]);
   const cardName = str(pm["display_name"]);
   const cardId = str(pm["card_id"]);
+  const fulfillment = str(cart["fulfillment_type"]);
   return {
-    total, breakdown,
+    total, breakdown, items, delivery, tipOptions, promos: [...new Set(promos)],
+    pinRequired: arr(quote["dropoff_options"]).some((d) => d["proof_of_delivery_type"] === "PIN_CODE"),
+    dashpass: quote["is_dashpass_applied"] === true,
+    ...(credits ? { credits } : {}),
     ...(address ? { address } : {}),
     ...(cardName ? { cardName } : {}),
     ...(cardId ? { cardId } : {}),
+    ...(fulfillment ? { fulfillment } : {}),
     ...(suggestedTipCents !== undefined ? { suggestedTipCents } : {}),
   };
 }
 
+export type Card = { id: string; name: string; isDefault: boolean };
+export type Address = { id: string; label: string; isDefault: boolean };
+
+export async function listCards(): Promise<Card[]> {
+  const r = body(await dd(["payment-method", "list"]));
+  return arr(r["payment_methods"] ?? r["cards"]).flatMap((c) => {
+    const id = str(c["card_id"] ?? c["id"]);
+    return id ? [{ id, name: str(c["display_name"]) ?? "Card", isDefault: c["is_default"] === true }] : [];
+  });
+}
+
 /** Default card name, for when the preview names none (see `order submit --help`). */
 export async function defaultCardName(): Promise<string | undefined> {
-  const r = body(await dd(["payment-method", "list"]));
-  const list = arr(r["payment_methods"] ?? r["cards"]);
-  const def = list.find((c) => c["is_default"] === true);
-  return def ? str(def["display_name"]) : undefined;
+  return (await listCards()).find((c) => c.isDefault)?.name;
+}
+
+export async function setDefaultCard(cardId: string): Promise<void> {
+  await dd(["payment-method", "set", "--card-id", cardId]);
+}
+
+export async function listAddresses(): Promise<Address[]> {
+  const r = body(await dd(["address", "list"]));
+  return arr(r["addresses"] ?? r["consumer_addresses"]).flatMap((a) => {
+    const id = str(a["address_id"] ?? a["id"]);
+    const label = str(a["printable_address"]) ?? str(a["formatted_address"]) ?? str(a["street"]) ?? str(a["label"]);
+    return id && label ? [{ id, label, isDefault: a["is_default"] === true || a["is_selected"] === true }] : [];
+  });
+}
+
+export async function setDefaultAddress(addressId: string): Promise<void> {
+  await dd(["address", "set", "--address-id", addressId]);
 }
 
 /** Places the order. Charges a real card. Returns DoorDash's order_uuid. */
-export async function submitOrder(cartUuid: string, tipCents: number, cardId?: string): Promise<string> {
-  const args = ["order", "submit", "--cart-uuid", cartUuid, "--tip-cents", String(tipCents), "--yes"];
-  if (cardId) args.push("--card-id", cardId);
+export async function submitOrder(cartUuid: string, tipCents: number, opts: PreviewOpts = {}): Promise<string> {
+  const args = ["order", "submit", "--cart-uuid", cartUuid, "--tip-cents", String(tipCents), "--yes", ...orderFlags(opts)];
   const r = body(await dd(args));
   const reason = str(r["error_reason"]);
   if (reason) throw new DdError(reason === "AGENTIC_RESTRICTED_ITEM_NOT_ALLOWED" ? "This cart has age-restricted items, so it has to be finished in the DoorDash app." : reason, "tool", 7);
@@ -185,9 +281,41 @@ export async function submitOrder(cartUuid: string, tipCents: number, cardId?: s
   return uuid;
 }
 
-export async function orderStatus(orderUuid: string): Promise<string> {
+export type StatusResult = { status: string; tracking: Tracking };
+
+export async function orderStatus(orderUuid: string): Promise<StatusResult> {
   const r = body(await dd(["order", "status", "--order-uuid", orderUuid]));
-  return str(r["status"]) ?? str(obj(r["order"])["status"]) ?? "";
+  const o = { ...r, ...obj(r["order"]) };
+  const pick = (k: string) => str(o[k]);
+  const t: Tracking = { checkedAt: new Date().toISOString() };
+  const set = (key: keyof Omit<Tracking, "checkedAt">, v: string | undefined) => { if (v) t[key] = v; };
+  set("quotedAt", pick("quoted_delivery_time") ?? pick("estimated_delivery_time"));
+  set("windowStart", pick("delivery_window_start"));
+  set("windowEnd", pick("delivery_window_end"));
+  set("deliveredAt", pick("actual_delivery_time") ?? pick("fulfilled_at"));
+  set("message", pick("status_message"));
+  set("lateReason", pick("late_reason"));
+  set("cancellationReason", pick("cancellation_reason"));
+  return { status: pick("status") ?? "", tracking: t };
+}
+
+/** What was actually delivered (substitutions, shorts), from `order receipt`. */
+export async function orderReceipt(orderUuid: string): Promise<ReceiptLine[]> {
+  const r = body(await dd(["order", "receipt", "--order-uuid", orderUuid]));
+  const list = arr(r["items"] ?? r["order_items"] ?? obj(r["receipt"])["items"] ?? r["order_item_line_details"]);
+  return list.map((e) => {
+    const qi = obj(e["item_quantity_info"]);
+    const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v !== "" && !Number.isNaN(Number(v)) ? Number(v) : undefined);
+    const requested = num(e["requested_quantity"] ?? qi["requested_quantity"] ?? e["quantity"]);
+    const fulfilled = num(e["fulfilled_quantity"] ?? qi["fulfilled_quantity"]);
+    const price = money(e["total_price"]) ?? str(e["price"]);
+    return {
+      name: str(e["name"]) ?? str(obj(e["item"])["name"]) ?? "Item",
+      ...(requested !== undefined ? { requested } : {}),
+      ...(fulfilled !== undefined ? { fulfilled } : {}),
+      ...(price ? { price } : {}),
+    };
+  });
 }
 
 export async function checkoutUrl(cartUuid: string): Promise<string | undefined> {
@@ -207,6 +335,8 @@ export async function authStatus(): Promise<{ ok: boolean; expiresAt?: string; m
 
 // ---- test-mode fixtures, shaped like the documented responses ----
 const mockStatus = new Map<string, number>();
+const mockStart = new Map<string, number>();
+const mockDefaults = { card: "pmf_mock", address: "a1" };
 function mock(args: string[]): Json {
   const cmd = args.slice(0, 2).join(" ");
   const flag = (f: string) => args[args.indexOf(f) + 1] ?? "";
@@ -221,17 +351,49 @@ function mock(args: string[]): Json {
   if (cmd === "cart delete") return { success: true };
   if (cmd === "cart add-items") return { success: true, cart_uuid: `mock-cart-${Date.now().toString(36)}`, item_errors: [] };
   if (cmd === "order preview") {
+    const sched = args.includes("--scheduled-time");
+    const prio = args.includes("--priority");
+    const day = (n: number) => { const d = new Date(Date.now() + n * 864e5); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; };
+    const at = (n: number, h: number) => { const d = new Date(Date.now() + n * 864e5); d.setHours(h, 0, 0, 0); return d; };
+    const win = (n: number, h: number) => {
+      const a = at(n, h); const b = new Date(a.getTime() + 36e5);
+      const f = (x: Date) => x.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      return { display_string: `${f(a)}-${f(b)}`, range_min: a.toISOString(), range_max: b.toISOString(), midpoint_timestamp: new Date(a.getTime() + 18e5).toISOString() };
+    };
     return {
-      payment_method: { display_name: "Visa ending in 4242", card_id: "pmf_mock" },
+      success: true,
+      payment_method: sched ? {} : { display_name: "Visa ending in 4242", card_id: flag("--card-id") || "pmf_mock" },
       quote: {
-        net_total_before_tip: { display_string: "$48.17" },
+        net_total_before_tip: { display_string: prio ? "$51.16" : "$48.17" },
         line_items: [
           { label: "Subtotal", final_money: { display_string: "$38.43" } },
           { label: "Delivery fee", final_money: { display_string: "$3.99" } },
-          { label: "Taxes & fees", final_money: { display_string: "$5.75" } },
+          ...(prio ? [{ label: "Priority", final_money: { display_string: "$2.99" } }] : []),
+          { label: "Service fee", final_money: { display_string: "$3.84" } },
+          { label: "Taxes & fees", final_money: { display_string: "$1.91" } },
+          { label: "DashPass savings", final_money: { display_string: "-$0.00" } },
         ],
+        store_order_cart: {
+          fulfillment_type: "DELIVERY",
+          orders: [{ order_items: [
+            { item: { name: "Boneless Chicken Breast" }, quantity: 2, unit_price_monetary_fields: { display_string: "$5.49" } },
+            { item: { name: "Jasmine Rice 2 lb" }, quantity: 1, unit_price_monetary_fields: { display_string: "$3.99" } },
+            { item: { name: "Lemons" }, quantity: 2, unit_price_monetary_fields: { display_string: "$0.79" } },
+            { item: { name: "Fresh Parsley" }, quantity: 1, unit_price_monetary_fields: { display_string: "$1.49" } },
+          ] }],
+        },
+        delivery_availability: {
+          asap_available: true, asap_minutes_range_string: "35-50 min", is_within_delivery_region: true, scheduled_delivery_available: true,
+          delivery_options: [{ delivery_option_type: "STANDARD" }, { delivery_option_type: "PRIORITY", option_title: "Priority", option_quote_message: "Faster delivery for $2.99" }],
+          available_days: [0, 1].map((n) => ({ day_timestamp: day(n), time_windows: (n === 0 ? [18, 19] : [10, 12, 17]).map((h) => win(n, h)) })),
+        },
+        is_dashpass_applied: true,
+        credit_details: { total_credits_applied: { display_string: "$0.00", unit_amount: 0 } },
+        promotions: [],
+        dropoff_options: [{ proof_of_delivery_type: "NONE" }],
         delivery_address: { printable_address: "123 Test St (test mode)" },
-        tips_suggestion_details: [{ default_index: 1, percentage_to_amount_monetary_values: [{ unit_amount: 300 }, { unit_amount: 500 }, { unit_amount: 700 }] }],
+        is_pre_tippable: true,
+        tips_suggestion_details: [{ default_index: 1, percentage_values: [10, 15, 20], percentage_to_amount_monetary_values: [{ unit_amount: 400 }, { unit_amount: 600 }, { unit_amount: 800 }] }],
       },
     };
   }
@@ -240,9 +402,29 @@ function mock(args: string[]): Json {
     const id = flag("--order-uuid");
     const n = (mockStatus.get(id) ?? 0) + 1;
     mockStatus.set(id, n);
-    return { status: n < 2 ? "pending" : n < 3 ? "placed" : "dasher_assigned" };
+    const steps = ["pending", "placed", "store_confirmed", "dasher_assigned", "dasher_at_store", "picked_up", "dasher_nearby", "completed"];
+    const status = steps[Math.min(n - 1, steps.length - 1)] ?? "pending";
+    const start = mockStart.get(id) ?? Date.now();
+    mockStart.set(id, start);
+    return {
+      status,
+      quoted_delivery_time: new Date(start + 45 * 6e4).toISOString(),
+      delivery_window_start: new Date(start + 38 * 6e4).toISOString(),
+      delivery_window_end: new Date(start + 52 * 6e4).toISOString(),
+      ...(status === "completed" ? { actual_delivery_time: new Date().toISOString() } : {}),
+    };
+  }
+  if (cmd === "order receipt") {
+    return { items: [
+      { name: "Boneless Chicken Breast", requested_quantity: 2, fulfilled_quantity: 2, total_price: { display_string: "$10.98" } },
+      { name: "Jasmine Rice 2 lb", requested_quantity: 1, fulfilled_quantity: 1, total_price: { display_string: "$3.99" } },
+      { name: "Lemons", requested_quantity: 2, fulfilled_quantity: 1, total_price: { display_string: "$0.79" } },
+    ] };
   }
   if (cmd === "order checkout-url") return { checkout_url: "https://www.doordash.com/" };
-  if (cmd === "payment-method list") return { payment_methods: [{ display_name: "Visa ending in 4242", is_default: true }] };
+  if (cmd === "payment-method list") return { payment_methods: [{ display_name: "Visa ending in 4242", card_id: "pmf_mock", is_default: mockDefaults.card === "pmf_mock" }, { display_name: "Mastercard ending in 8210", card_id: "pmf_mock2", is_default: mockDefaults.card === "pmf_mock2" }] };
+  if (cmd === "payment-method set") { mockDefaults.card = flag("--card-id"); return { success: true }; }
+  if (cmd === "address list") return { addresses: [{ address_id: "a1", printable_address: "123 Test St (test mode)", is_default: mockDefaults.address === "a1" }, { address_id: "a2", printable_address: "500 Office Park Dr", is_default: mockDefaults.address === "a2" }] };
+  if (cmd === "address set") { mockDefaults.address = flag("--address-id"); return { success: true }; }
   return {};
 }

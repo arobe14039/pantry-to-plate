@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Runs self-hosted as a Home Assistant add-on (config.yaml, Dockerfile, run.sh at the repo root so the whole repo is the Docker build context); not meant for Lovable/Cloudflare hosting, because it needs node:fs and child_process.
+- Runs self-hosted as a Home Assistant add-on installed from this GitHub repo (repository.yaml at root, add-on in meal_planner/). The image is prebuilt by .github/workflows/addon-image.yml from the root Dockerfile and pulled from GHCR, because HA builds only from the add-on folder and the app source lives at the root. Bump version in meal_planner/config.yaml to release. Not for Lovable/Cloudflare hosting (needs node:fs and child_process).
 - Storage is a JSON file in DATA_DIR (/data on HA) via src/lib/store.server.ts; all writes go through updateData() to serialize read-modify-write.
 - DoorDash access only through src/lib/doordash.server.ts (dd-cli with --json-output, token in DD_CLI_ACCESS_TOKEN); falls back to mock mode when no binary is found so the preview works.
 - Orders need two user approvals (list, then price preview) before `order submit`; never auto-submit.

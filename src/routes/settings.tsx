@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAction } from "@/hooks/use-action";
+import { DoorDashSignIn } from "@/components/doordash-sign-in";
 import { getDoorDashAccount, saveSettings, setDoorDashDefault } from "@/lib/app.functions";
 import { stateQuery } from "@/lib/queries";
 
@@ -105,6 +106,7 @@ function SettingsPage() {
             ? data.mock ? "Test mode: orders are simulated." : `Signed in${auth.expiresAt ? ` until ${new Date(auth.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
             : auth?.message ?? "Not connected."}
         </p>
+        {!dd.isPending && !data.mock && <DoorDashSignIn signedIn={!!auth?.ok} />}
         {dd.data && dd.data.addresses.length > 0 && (
           <div className="space-y-1.5">
             <Label htmlFor="dd-address">Deliver to</Label>

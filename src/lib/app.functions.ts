@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { weekStartOf, type Order } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
+import { authStatus, finishSignIn, signOut, startSignIn, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -71,6 +71,14 @@ const lineSchema = z.object({ name: z.string(), qty: z.number(), unit: z.string(
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export const getDoorDashStatus = createServerFn({ method: "GET" }).handler(() => authStatus());
+
+export const startDoorDashSignIn = createServerFn({ method: "POST" }).handler(async () => ({ url: await startSignIn() }));
+
+export const finishDoorDashSignIn = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ address: z.string().trim().min(4).max(4000) }).parse(d))
+  .handler(({ data }) => finishSignIn(data.address));
+
+export const signOutDoorDash = createServerFn({ method: "POST" }).handler(() => signOut());
 
 /** Sign-in, saved cards and saved addresses for the Settings page. */
 export const getDoorDashAccount = createServerFn({ method: "GET" }).handler(async () => {

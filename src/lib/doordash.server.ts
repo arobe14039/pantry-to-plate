@@ -4,7 +4,8 @@
 // Auth: DD_CLI_ACCESS_TOKEN (from `dd-cli export-token`, lasts ~72h).
 // Without a dd-cli binary (e.g. the Lovable preview) it answers with realistic fixtures.
 import { execFile } from "node:child_process";
-import { access, constants } from "node:fs/promises";
+import { access, constants, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { purchaseQuantity, type Delivery, type DeliverySlot, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
 
 const BIN = () => process.env["DD_CLI_PATH"] ?? "dd-cli";
@@ -22,10 +23,10 @@ export class DdError extends Error {
 }
 
 const FRIENDLY: Record<string, string> = {
-  auth_expired: "Your DoorDash sign-in expired. Run `dd-cli export-token` again and paste the new token in the add-on's Configuration.",
-  auth_missing: "DoorDash isn't signed in. Paste a token from `dd-cli export-token` into the add-on's Configuration.",
-  auth_forbidden: "DoorDash rejected the sign-in. Make a new token with `dd-cli export-token`.",
-  keychain_unavailable: "DoorDash isn't signed in. Paste a token from `dd-cli export-token` into the add-on's Configuration.",
+  auth_expired: "Your DoorDash sign-in expired. Sign in again under Settings → DoorDash.",
+  auth_missing: "DoorDash isn't signed in. Sign in under Settings → DoorDash.",
+  auth_forbidden: "DoorDash rejected the sign-in. Sign in again under Settings → DoorDash.",
+  keychain_unavailable: "DoorDash isn't signed in. Sign in under Settings → DoorDash.",
   gated: "Your DoorDash account isn't enabled for the CLI yet (it's waitlist-only).",
   timeout: "DoorDash took too long to answer.",
   unreachable: "Couldn't reach DoorDash. Check the server's internet connection.",
@@ -34,9 +35,65 @@ const FRIENDLY: Record<string, string> = {
 
 type Json = Record<string, unknown>;
 
-function exec(args: string[], intent = true): Promise<Json> {
+// Sign-in made from the Settings page. It is saved in DATA_DIR and wins over the add-on option,
+// because it is always the newer one. dd-cli keeps its pending sign-in under HOME.
+const dataDir = () => process.env["DATA_DIR"] ?? path.resolve(".data");
+const tokenFile = () => path.join(dataDir(), "dd-token.json");
+type SavedToken = { token: string; expiresAt?: string };
+async function savedToken(): Promise<SavedToken | undefined> {
+  try { const t = JSON.parse(await readFile(tokenFile(), "utf8")) as SavedToken; return t.token ? t : undefined; } catch { return undefined; }
+}
+async function cliEnv(): Promise<NodeJS.ProcessEnv> {
+  const home = path.join(dataDir(), "dd-home");
+  await mkdir(home, { recursive: true });
+  const saved = await savedToken();
+  return { ...process.env, HOME: home, ...(saved ? { DD_CLI_ACCESS_TOKEN: saved.token } : {}) };
+}
+function run(args: string[], input?: string): Promise<{ stdout: string; stderr: string }> {
+  return cliEnv().then((env) => new Promise((resolve, reject) => {
+    const child = execFile(BIN(), args, { timeout: 60_000, env }, (err, stdout, stderr) => {
+      if (err) {
+        const msg = stderr.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("Error:")).pop();
+        return reject(new Error(msg?.replace(/^Error:\s*/, "").replace(/Run `dd-cli (login|export-token) --start` again/g, "Click Sign in again") ?? "DoorDash sign-in didn't finish. Start again."));
+      }
+      resolve({ stdout, stderr });
+    });
+    if (input !== undefined) { child.stdin?.end(input); }
+  }));
+}
+
+/** Step 1: a DoorDash sign-in address to open in any browser (valid 10 minutes). */
+export async function startSignIn(): Promise<string> {
+  if (await isMock()) return "https://identity.doordash.com/authorize?test-mode=1";
+  const { stdout } = await run(["export-token", "--start"]);
+  const url = stdout.split("\n").map((l) => l.trim()).find((l) => l.startsWith("https://"));
+  if (!url) throw new Error("DoorDash didn't return a sign-in address. Try again.");
+  return url;
+}
+
+/** Step 2: the address the browser landed on after sign-in (or just its code). Saves the token. */
+export async function finishSignIn(address: string): Promise<{ expiresAt?: string }> {
+  if (await isMock()) return {};
+  const { stdout } = await run(["--json-output", "export-token", "--finish", "-"], address.trim() + "\n");
+  let token = "", expiresAt: string | undefined;
+  try {
+    const j = JSON.parse(stdout.trim().split("\n").pop() ?? "") as { access_token?: string; expires_at?: string | null };
+    token = j.access_token ?? ""; expiresAt = j.expires_at ?? undefined;
+  } catch { /* handled below */ }
+  if (!token) throw new Error("DoorDash didn't return a sign-in. Start again.");
+  await mkdir(dataDir(), { recursive: true });
+  await writeFile(tokenFile(), JSON.stringify({ token, ...(expiresAt ? { expiresAt } : {}) }), { mode: 0o600 });
+  return expiresAt ? { expiresAt } : {};
+}
+
+export async function signOut(): Promise<void> {
+  await rm(tokenFile(), { force: true });
+}
+
+async function exec(args: string[], intent = true): Promise<Json> {
+  const env = await cliEnv();
   return new Promise((resolve, reject) => {
-    execFile(BIN(), ["--json-output", ...args, ...(intent ? ["--intent", INTENT] : [])], { timeout: 90_000, maxBuffer: 20 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile(BIN(), ["--json-output", ...args, ...(intent ? ["--intent", INTENT] : [])], { timeout: 90_000, maxBuffer: 20 * 1024 * 1024, env }, (err, stdout, stderr) => {
       if (err) {
         const exitCode = typeof err.code === "number" ? err.code : 1;
         let code = "unknown";

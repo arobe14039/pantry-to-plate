@@ -22,10 +22,13 @@ DoorDash CLI is waitlist-only; your DoorDash account must be approved for it.
    https://github.com/doordash-oss/doordash-cli/releases and copy the **.tar.gz as is** into
    the `share/dd-cli/` folder (Samba share or File editor add-on). The add-on unpacks it.
    To upgrade, drop in a newer .tar.gz and restart.
-2. On your computer, install dd-cli and run `dd-cli export-token`; copy the token it prints.
-3. Add-on → Configuration: paste it into `dd_cli_access_token`, save, restart.
-   The log shows `Using dd-cli at ... (version ...)`. Without the CLI the app runs in test mode.
-4. Tokens last about 72 hours. When an order says your sign-in expired, repeat steps 2–3.
+   Restart the add-on; the log shows `Using dd-cli at ... (version ...)`. Without the CLI the app
+   runs in test mode.
+2. In the app, open **Settings → DoorDash → Sign in to DoorDash**. Sign in on the DoorDash page that
+   opens, then copy the address of the "localhost refused to connect" page it lands on and paste it
+   back into the app. Nothing needs to go in the add-on's Configuration.
+3. Sign-ins last about 72 hours. When the app says your sign-in expired, click **Sign in again**.
+   (Advanced: a token from `dd-cli export-token` pasted into `dd_cli_access_token` also works.)
 
 Orders go to your DoorDash **default address** and are charged to the card the price preview names
 (or your default payment method). You can change the default address and card in the app's Settings.

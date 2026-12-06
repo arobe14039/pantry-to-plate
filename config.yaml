@@ -1,0 +1,25 @@
+name: Pantry & Plate
+version: "0.1.0"
+slug: meal_planner
+description: Weekly meal planner with pantry tracking and DoorDash grocery ordering via dd-cli.
+arch:
+  - amd64
+init: false
+startup: application
+boot: auto
+homeassistant_api: true
+ports:
+  3000/tcp: 8099
+ports_description:
+  3000/tcp: Meal planner web app
+webui: "http://[HOST]:[PORT:3000]/"
+map:
+  - share:ro
+options:
+  dd_cli_access_token: ""
+  dd_cli_path: "/share/dd-cli"
+  test_mode: false
+schema:
+  dd_cli_access_token: password?
+  dd_cli_path: str
+  test_mode: bool

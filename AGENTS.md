@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Runs self-hosted as a Home Assistant add-on (config.yaml, Dockerfile, run.sh at the repo root so the whole repo is the Docker build context); not meant for Lovable/Cloudflare hosting, because it needs node:fs and child_process.
+- Storage is a JSON file in DATA_DIR (/data on HA) via src/lib/store.server.ts; all writes go through updateData() to serialize read-modify-write.
+- DoorDash access only through src/lib/doordash.server.ts (dd-cli with --json-output, token in DD_CLI_ACCESS_TOKEN); falls back to mock mode when no binary is found so the preview works.
+- Orders need two user approvals (list, then price preview) before `order submit`; never auto-submit.
+- Notifications go through the HA Supervisor API (src/lib/ha.server.ts); the reminder loop in run.sh calls /api/public/tick with a per-boot TICK_SECRET.
+- Add-on Docker build sets ADDON_BUILD=1 so vite.config.ts targets the nitro node-server preset.
+- Weeks start on Sunday (weekStartOf) so a weekend reminder plans the coming week.

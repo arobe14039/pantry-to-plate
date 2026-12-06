@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { buildShoppingList, filterRecipes, reminderDue, DEFAULT_SETTINGS, type Recipe } from "@/lib/meals";
+
+const rec = (id: string, ings: [string, number, string][], tags: string[] = []): Recipe => ({
+  id, name: id, tags, minutes: 10, servings: 2,
+  ingredients: ings.map(([name, qty, unit]) => ({ name, qty, unit })),
+});
+
+describe("shopping list", () => {
+  it("combines meals and subtracts pantry", () => {
+    const list = buildShoppingList(
+      [rec("a", [["rice", 1, "cup"], ["onion", 1, "each"]]), rec("b", [["rice", 1, "cup"]])],
+      [{ id: "1", name: "Onions", qty: 3, unit: "each" }, { id: "2", name: "rice", qty: 0.5, unit: "cup" }],
+      2,
+    );
+    expect(list).toEqual([{ name: "rice", unit: "cup", qty: 1.5 }]);
+  });
+  it("scales to household servings", () => {
+    expect(buildShoppingList([rec("a", [["lemon", 1, "each"]])], [], 4)[0]?.qty).toBe(2);
+  });
+});
+
+describe("filters", () => {
+  it("drops recipes with disliked ingredients or wrong diet", () => {
+    const rs = [rec("a", [["mushrooms", 1, "oz"]], ["vegetarian"]), rec("b", [["beef", 1, "lb"]]), rec("c", [["rice", 1, "cup"]], ["vegetarian"])];
+    expect(filterRecipes(rs, { diet: ["vegetarian"], dislikes: ["mushroom"] }).map((r) => r.id)).toEqual(["c"]);
+  });
+});
+
+describe("reminder", () => {
+  const s = { ...DEFAULT_SETTINGS, reminderDay: 0, reminderTime: "10:00" }; // Sunday 10:00
+  it("is due after the time on the chosen day when nothing is picked", () => {
+    expect(reminderDue(new Date(2026, 11, 6, 10, 30), s, undefined)).toBe(true);
+    expect(reminderDue(new Date(2026, 11, 6, 9, 30), s, undefined)).toBe(false);
+  });
+  it("is not due once meals are picked or already reminded", () => {
+    const now = new Date(2026, 11, 6, 11, 0);
+    expect(reminderDue(now, s, { selected: ["x"] })).toBe(false);
+    expect(reminderDue(now, s, { selected: [], remindedAt: "x" })).toBe(false);
+  });
+});

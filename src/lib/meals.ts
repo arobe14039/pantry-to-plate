@@ -18,7 +18,8 @@ export type Settings = {
   reminderDay: number; // 0 = Sunday
   reminderTime: string; // "HH:MM"
   notifyService: string; // e.g. "mobile_app_my_phone"
-  storeQuery: string;
+  storeQuery: string; // name of the chosen store (or a name to match)
+  storeId: string; // DoorDash store_id from find-nearby-stores; "" lets DoorDash choose
 };
 export type OrderLine = Ingredient & { include: boolean };
 export type OrderStatus =
@@ -115,6 +116,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: "10:00",
   notifyService: "",
   storeQuery: "",
+  storeId: "",
 };
 
 const r = (

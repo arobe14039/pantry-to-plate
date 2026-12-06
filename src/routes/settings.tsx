@@ -132,9 +132,43 @@ function SettingsPage() {
           </div>
         )}
         <div className="space-y-1.5">
-          <Label htmlFor="store">Preferred store (optional)</Label>
-          <Input id="store" placeholder="e.g. Safeway, Whole Foods" value={s.storeQuery === "grocery" ? "" : s.storeQuery} onChange={(e) => setS({ ...s, storeQuery: e.target.value })} />
-          <p className="text-xs text-muted-foreground">Leave empty to let DoorDash pick a nearby grocery store.</p>
+          <Label htmlFor="store">Grocery store</Label>
+          {dd.isPending || (dd.data?.stores.length ?? 0) > 0 ? (
+            <select
+              id="store"
+              disabled={dd.isPending}
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              value={s.storeId}
+              onChange={(e) => {
+                const st = dd.data?.stores.find((x) => x.id === e.target.value);
+                setS({ ...s, storeId: st?.id ?? "", storeQuery: st?.name ?? "" });
+              }}
+            >
+              <option value="">Let DoorDash choose a nearby store</option>
+              {s.storeId && !dd.data?.stores.some((x) => x.id === s.storeId) && (
+                <option value={s.storeId}>{s.storeQuery || "Saved store"}{dd.isPending ? "" : " (not near your address now)"}</option>
+              )}
+              {(dd.data?.stores ?? []).map((st) => (
+                <option key={st.id} value={st.id}>
+                  {[st.name, st.miles !== undefined ? `${st.miles} mi` : null, st.eta].filter(Boolean).join(" · ")}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <Input id="store" placeholder="e.g. Safeway, Whole Foods" value={s.storeQuery === "grocery" ? "" : s.storeQuery} onChange={(e) => setS({ ...s, storeQuery: e.target.value, storeId: "" })} />
+          )}
+          <p className="text-sm font-medium" data-testid="store-choice">
+            {s.storeId
+              ? `Orders will come from ${s.storeQuery || "the store you picked"}.`
+              : s.storeQuery && s.storeQuery !== "grocery"
+                ? `DoorDash will look for a store named “${s.storeQuery}”.`
+                : "DoorDash will pick a nearby grocery store."}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {dd.data && dd.data.stores.length > 0
+              ? "Stores near your DoorDash delivery address. Press Save settings to keep your choice. Each cart also shows the store it used."
+              : dd.isPending ? "Loading nearby stores…" : "Sign in to DoorDash to pick from stores near you."}
+          </p>
         </div>
       </section>
 

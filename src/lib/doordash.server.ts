@@ -133,11 +133,12 @@ export type CartResult = {
 };
 
 /** Resolves the list at a grocery store and puts it in a fresh DoorDash cart. */
-export async function buildCart(items: Ingredient[], storePref: string, ownCarts: string[]): Promise<CartResult> {
+export async function buildCart(items: Ingredient[], storePref: string, ownCarts: string[], storeIdPref = ""): Promise<CartResult> {
   const wanted = items.map((i) => ({ name: i.name, quantity: purchaseQuantity(i.qty, i.unit) }));
   const args = ["build-grocery-list", "--items-json", JSON.stringify(wanted)];
   const pref = storePref.trim();
-  if (pref && pref.toLowerCase() !== "grocery") args.push("--desired-mx-name", pref);
+  if (storeIdPref) args.push("--store-id", storeIdPref);
+  else if (pref && pref.toLowerCase() !== "grocery") args.push("--desired-mx-name", pref);
   const list = body(await dd(args));
 
   const found = arr(list["items"]);
@@ -182,6 +183,7 @@ export async function buildCart(items: Ingredient[], storePref: string, ownCarts
       quantity: Number(f["quantity"] ?? 1),
       ...(str(f["price"]) ? { price: str(f["price"]) as string } : {}),
     }));
+  if (storeIdPref && storeId !== storeIdPref) notes.unshift(`DoorDash used ${storeName} because ${pref || "your chosen store"} wasn't available.`);
   return { storeId, storeName, cartUuid, matched, notes };
 }
 
@@ -323,6 +325,19 @@ export async function listAddresses(): Promise<Address[]> {
   });
 }
 
+export type NearbyStore = { id: string; name: string; miles?: number; eta?: string };
+
+/** Grocery stores near the DoorDash default address (find-nearby-stores, 16-mile radius). */
+export async function nearbyStores(): Promise<NearbyStore[]> {
+  const r = body(await dd(["find-nearby-stores", "--vertical", "grocery", "--max", "25"]));
+  return arr(r["stores"]).flatMap((s) => {
+    const id = str(s["store_id"]); const name = str(s["name"]);
+    const m = Number(s["distance_meters"]);
+    const eta = str(s["delivery_time"]);
+    return id && name ? [{ id, name, ...(Number.isFinite(m) && m > 0 ? { miles: Math.round((m / 1609) * 10) / 10 } : {}), ...(eta ? { eta } : {}) }] : [];
+  }).sort((a, b) => (a.miles ?? 99) - (b.miles ?? 99));
+}
+
 export async function setDefaultAddress(addressId: string): Promise<void> {
   await dd(["address", "set", "--address-id", addressId]);
 }
@@ -394,16 +409,23 @@ export async function authStatus(): Promise<{ ok: boolean; expiresAt?: string; m
 const mockStatus = new Map<string, number>();
 const mockStart = new Map<string, number>();
 const mockDefaults = { card: "pmf_mock", address: "a1" };
+const MOCK_STORES = [
+  { store_id: "1001", name: "Mock Fresh Market", distance_meters: 1300, delivery_time: "25-35 min" },
+  { store_id: "1002", name: "Safeway", distance_meters: 3100, delivery_time: "35-45 min" },
+  { store_id: "1003", name: "Whole Foods Market", distance_meters: 5600, delivery_time: "40-55 min" },
+];
 function mock(args: string[]): Json {
   const cmd = args.slice(0, 2).join(" ");
   const flag = (f: string) => args[args.indexOf(f) + 1] ?? "";
   if (args[0] === "build-grocery-list") {
     const items = JSON.parse(flag("--items-json")) as { name: string; quantity: number }[];
+    const mockStore = MOCK_STORES.find((s) => args.includes("--store-id") && s.store_id === flag("--store-id")) ?? MOCK_STORES[0]!;
     return {
-      store_name: "Mock Fresh Market", menu_id: "m-1", message: null,
-      items: items.map((it, i) => ({ id: `it-${i}`, name: it.name.replace(/\b\w/g, (c) => c.toUpperCase()), quantity: it.quantity, price: `$${(2.49 + i * 0.5).toFixed(2)}`, store_id: "1001" })),
+      store_name: mockStore.name, menu_id: "m-1", message: null, available_stores: MOCK_STORES,
+      items: items.map((it, i) => ({ id: `it-${i}`, name: it.name.replace(/\b\w/g, (c) => c.toUpperCase()), quantity: it.quantity, price: `$${(2.49 + i * 0.5).toFixed(2)}`, store_id: mockStore.store_id })),
     };
   }
+  if (args[0] === "find-nearby-stores") return { success: true, stores: MOCK_STORES };
   if (cmd === "cart list") return { carts: [] };
   if (cmd === "cart delete") return { success: true };
   if (cmd === "cart add-items") return { success: true, cart_uuid: `mock-cart-${Date.now().toString(36)}`, item_errors: [] };

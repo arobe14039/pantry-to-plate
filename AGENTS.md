@@ -43,4 +43,5 @@ use the editor.
 - Tracking: order status timing fields are stored in Order.tracking and stage changes in Order.history; the UI polls every 15s while processing and every 60s while delivering, the add-on tick covers the rest.
 - HA ingress: add-on builds use vite base /__ib__/; ingress-proxy.mjs (port 3000, app on 3001) rewrites that placeholder to X-Ingress-Path in text responses, because the ingress path is only known per request. Keep asset/head URLs based on import.meta.env.BASE_URL.
 - DoorDash sign-in runs in the app (export-token --start/--finish, address passed on stdin); the token is saved to DATA_DIR/dd-token.json and overrides the add-on option, and dd-cli gets HOME=DATA_DIR/dd-home for its pending sign-in.
+- Store choice: Settings picks from find-nearby-stores and saves settings.storeId; buildCart passes --store-id (name only as fallback) and notes when DoorDash used another store.
 - Weeks start on Sunday (weekStartOf) so a weekend reminder plans the coming week.

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { weekStartOf, type Order } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, finishSignIn, signOut, startSignIn, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
+import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -62,7 +62,8 @@ export const saveSettings = createServerFn({ method: "POST" })
       reminderDay: z.number().int().min(0).max(6),
       reminderTime: z.string().regex(/^\d{2}:\d{2}$/),
       notifyService: z.string().max(100),
-      storeQuery: z.string().max(80),
+      storeQuery: z.string().max(120),
+      storeId: z.string().max(80),
     }).parse(d),
   )
   .handler(({ data }) => updateData((d) => { d.settings = data; }));
@@ -83,9 +84,9 @@ export const signOutDoorDash = createServerFn({ method: "POST" }).handler(() => 
 /** Sign-in, saved cards and saved addresses for the Settings page. */
 export const getDoorDashAccount = createServerFn({ method: "GET" }).handler(async () => {
   const auth = await authStatus();
-  if (!auth.ok) return { auth, cards: [], addresses: [] };
-  const [cards, addresses] = await Promise.all([listCards().catch(() => []), listAddresses().catch(() => [])]);
-  return { auth, cards, addresses };
+  if (!auth.ok) return { auth, cards: [], addresses: [], stores: [] };
+  const [cards, addresses, stores] = await Promise.all([listCards().catch(() => []), listAddresses().catch(() => []), nearbyStores().catch(() => [])]);
+  return { auth, cards, addresses, stores };
 });
 
 export const setDoorDashDefault = createServerFn({ method: "POST" })
@@ -153,7 +154,7 @@ export const createOrder = createServerFn({ method: "POST" })
       d.orders.push(order);
     });
     try {
-      const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts);
+      const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts, before.settings.storeId);
       await patchOrder(id, (o) => Object.assign(o, { storeId: cart.storeId, storeName: cart.storeName, cartUuid: cart.cartUuid, matched: cart.matched, notes: cart.notes }));
       const p = await previewOrder(cart.cartUuid);
       await applyPreview(id, p, {});

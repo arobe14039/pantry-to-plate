@@ -126,7 +126,12 @@ function cleanToolMessage(m: string): string {
 }
 
 async function dd(args: string[]): Promise<Json> {
-  return (await isMock()) ? mock(args) : exec(args);
+  const r = (await isMock()) ? mock(args) : await exec(args);
+  // Any command can answer {"success":false,"error_type":…} with exit 0; turn it into a plain message
+  // (per-item errors from add-items are reported by the caller instead).
+  const t = str(r["error_type"]);
+  if (r["success"] === false && t && !Array.isArray(r["item_errors"])) throw new DdError(FRIENDLY[t] ?? cleanToolMessage(str(r["error_message"]) ?? str(r["message"]) ?? t), t, 7);
+  return r;
 }
 
 // ---- small readers for the JSON shapes documented in --help ----

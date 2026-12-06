@@ -74,6 +74,10 @@ function ShoppingPage() {
             ))}
           </ul>
           <p className="text-xs text-muted-foreground">Untick anything you'd rather not order. You'll see DoorDash's real price before anything is bought.</p>
+          <p className="text-xs font-medium" data-testid="cart-store">
+            Store: {data.settings.storeId ? data.settings.storeQuery || "your chosen store" : data.settings.storeQuery && data.settings.storeQuery !== "grocery" ? `a store named “${data.settings.storeQuery}”` : "DoorDash picks a nearby grocery store"}{" "}
+            <Link to="/settings" hash="doordash" className="text-primary underline">Change</Link>
+          </p>
           <Button
             size="lg"
             className="w-full bg-accent text-accent-foreground hover:bg-accent/90"

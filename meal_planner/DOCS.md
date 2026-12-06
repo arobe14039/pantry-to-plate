@@ -4,13 +4,13 @@ Weekly meal planner with pantry tracking and DoorDash grocery ordering.
 
 ## Install from GitHub
 1. In Home Assistant: Settings → Add-ons → Add-on Store → ⋮ → **Repositories**, add
-   `https://github.com/slickowl/pantry-plate`.
+   `https://github.com/arobe14039/pantry-to-plate`.
 2. Find **Pantry & Plate** in the store, install, start, then **Open Web UI**
    (`http://homeassistant.local:8099`). For the sidebar, add a *Webpage* dashboard at that address.
 
 The image is built by GitHub Actions on every push to `main` and pulled from GitHub's
 container registry. After the first build, make the package public: GitHub → your profile →
-Packages → pantry-plate → Package settings → Change visibility → Public.
+Packages → pantry-to-plate → Package settings → Change visibility → Public.
 To ship an update, raise `version` in `meal_planner/config.yaml`; Home Assistant then offers the update.
 
 ## Connect DoorDash

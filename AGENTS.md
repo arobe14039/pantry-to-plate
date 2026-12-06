@@ -32,7 +32,10 @@ use the editor.
 ## Project rules
 - Runs self-hosted as a Home Assistant add-on installed from this GitHub repo (repository.yaml at root, add-on in meal_planner/). The image is prebuilt by .github/workflows/addon-image.yml from the root Dockerfile and pulled from GHCR, because HA builds only from the add-on folder and the app source lives at the root. Bump version in meal_planner/config.yaml to release. Not for Lovable/Cloudflare hosting (needs node:fs and child_process).
 - Storage is a JSON file in DATA_DIR (/data on HA) via src/lib/store.server.ts; all writes go through updateData() to serialize read-modify-write.
-- DoorDash access only through src/lib/doordash.server.ts (dd-cli with --json-output, token in DD_CLI_ACCESS_TOKEN); falls back to mock mode when no binary is found so the preview works.
+- DoorDash access only through src/lib/doordash.server.ts, following dd-cli v0.2.6 `--help` (build-grocery-list -> cart add-items -> order preview -> order submit --cart-uuid --tip-cents --yes -> order status). Every tool command needs --intent (auth status does not). Mock mode returns fixtures shaped like the real responses so parsing is exercised in the preview.
+- order submit has no idempotency: mark the order "submitting" inside updateData before calling it, and never auto-retry a timed-out submit.
+- Pantry is stocked only once DoorDash reports the order placed (Order.stocked guards it).
+- Release tarballs hold dd-cli-v<ver>-linux-amd64 plus _internal/; run.sh extracts the .tar.gz from /share/dd-cli into /data/dd-cli and keeps them together.
 - Orders need two user approvals (list, then price preview) before `order submit`; never auto-submit.
 - Notifications go through the HA Supervisor API (src/lib/ha.server.ts); the reminder loop in run.sh calls /api/public/tick with a per-boot TICK_SECRET.
 - Add-on Docker build sets ADDON_BUILD=1 so vite.config.ts targets the nitro node-server preset.

@@ -39,3 +39,26 @@ describe("reminder", () => {
     expect(reminderDue(now, s, { selected: [], remindedAt: "x" })).toBe(false);
   });
 });
+
+import { mapDdStatus, purchaseQuantity } from "@/lib/meals";
+
+describe("DoorDash quantities", () => {
+  it("rounds count units up, converts oz to lb, and buys one package of cooking measures", () => {
+    expect(purchaseQuantity(1.5, "each")).toBe(2);
+    expect(purchaseQuantity(8, "oz")).toBe(0.5);
+    expect(purchaseQuantity(1.2, "lb")).toBe(1.25);
+    expect(purchaseQuantity(3, "clove")).toBe(1);
+    expect(purchaseQuantity(2, "cup")).toBe(1);
+  });
+});
+
+describe("DoorDash order status", () => {
+  it("maps dd-cli statuses", () => {
+    expect(mapDdStatus("pending")).toBe("processing");
+    expect(mapDdStatus("dasher_assigned")).toBe("placed");
+    expect(mapDdStatus("action_required")).toBe("needs_action");
+    expect(mapDdStatus("order_declined")).toBe("needs_action");
+    expect(mapDdStatus("completed")).toBe("completed");
+    expect(mapDdStatus("cancelled")).toBe("cancelled");
+  });
+});

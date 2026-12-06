@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAction } from "@/hooks/use-action";
-import { saveSettings } from "@/lib/app.functions";
+import { getDoorDashStatus, saveSettings } from "@/lib/app.functions";
 import { stateQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/settings")({
@@ -30,6 +30,7 @@ function SettingsPage() {
   const { data } = useSuspenseQuery(stateQuery);
   const save = useAction(saveSettings, "Settings saved");
   const [s, setS] = useState(data.settings);
+  const dd = useQuery({ queryKey: ["dd-auth"], queryFn: () => getDoorDashStatus() });
   const [dislikes, setDislikes] = useState(data.settings.dislikes.join(", "));
 
   return (
@@ -89,9 +90,18 @@ function SettingsPage() {
         </div>
       </section>
 
-      <section className="space-y-1.5 rounded-2xl border bg-card p-4">
-        <Label htmlFor="store">Preferred store type</Label>
-        <Input id="store" placeholder="grocery" value={s.storeQuery} onChange={(e) => setS({ ...s, storeQuery: e.target.value })} />
+      <section className="space-y-3 rounded-2xl border bg-card p-4">
+        <h2 className="font-display text-lg font-semibold">DoorDash</h2>
+        <p className="text-sm" data-testid="dd-status">
+          {dd.isPending ? "Checking connection…" : dd.data?.ok
+            ? data.mock ? "Test mode: orders are simulated." : `Sign-in token found${dd.data.expiresAt ? `, expires ${new Date(dd.data.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
+            : dd.data?.message ?? "Not connected."}
+        </p>
+        <div className="space-y-1.5">
+          <Label htmlFor="store">Preferred store (optional)</Label>
+          <Input id="store" placeholder="e.g. Safeway, Whole Foods" value={s.storeQuery === "grocery" ? "" : s.storeQuery} onChange={(e) => setS({ ...s, storeQuery: e.target.value })} />
+          <p className="text-xs text-muted-foreground">Leave empty to let DoorDash pick a nearby grocery store. Delivery goes to your DoorDash default address.</p>
+        </div>
       </section>
 
       <Button type="submit" size="lg" className="w-full" disabled={save.isPending}>Save settings</Button>

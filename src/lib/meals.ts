@@ -21,7 +21,17 @@ export type Settings = {
   storeQuery: string;
 };
 export type OrderLine = Ingredient & { include: boolean };
-export type OrderStatus = "draft" | "building" | "preview" | "submitting" | "placed" | "failed";
+export type OrderStatus =
+  | "building" // creating the DoorDash cart
+  | "preview" // priced, waiting for the user's OK
+  | "submitting" // order submit running; never resubmit (no idempotency)
+  | "processing" // accepted by DoorDash, polling order status
+  | "placed" // placed or on its way
+  | "completed"
+  | "needs_action" // finish in DoorDash (verification, restricted items, declined)
+  | "cancelled"
+  | "failed"; // never reached DoorDash or the cart couldn't be built
+export type MatchedItem = { requested: string; name: string; quantity: number; price?: string };
 export type Order = {
   id: string;
   weekStart: string;
@@ -30,8 +40,20 @@ export type Order = {
   lines: OrderLine[];
   storeName?: string;
   storeId?: string;
-  total?: string;
+  cartUuid?: string;
+  matched?: MatchedItem[];
+  notes?: string[]; // items DoorDash couldn't find or add
+  total?: string; // before tip
+  breakdown?: { label: string; amount: string }[];
+  address?: string;
+  cardName?: string;
+  cardId?: string;
+  suggestedTipCents?: number;
+  tipCents?: number;
   ddOrderId?: string;
+  ddStatus?: string;
+  checkoutUrl?: string;
+  stocked?: boolean; // pantry already updated for this order
   log: string[];
 };
 export type Week = { selected: string[]; remindedAt?: string };
@@ -51,7 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderDay: 0,
   reminderTime: "10:00",
   notifyService: "",
-  storeQuery: "grocery",
+  storeQuery: "",
 };
 
 const r = (
@@ -147,3 +169,27 @@ export function reminderDue(now: Date, s: Settings, week: Week | undefined): boo
 }
 
 export const fmtQty = (q: number) => (Number.isInteger(q) ? String(q) : q.toFixed(2).replace(/0+$/, ""));
+
+const COUNT_UNITS = new Set(["each", "can", "jar", "bag", "bunch", "head", "box", "pack", "bottle", "loaf", "dozen", "quart", "piece", "stalk"]);
+const WEIGHT_UNITS = new Set(["lb", "oz"]);
+
+/**
+ * Quantity to ask DoorDash for. Count units round up to whole items, lb/oz become
+ * pounds (decimals allowed for weight-priced items), and cooking measures
+ * (cup, tbsp, clove...) mean one package.
+ */
+export function purchaseQuantity(qty: number, unit: string): number {
+  const u = unit.toLowerCase();
+  if (WEIGHT_UNITS.has(u)) return Math.max(0.25, Math.round((u === "oz" ? qty / 16 : qty) * 4) / 4);
+  if (COUNT_UNITS.has(u)) return Math.max(1, Math.ceil(qty));
+  return 1;
+}
+
+/** DoorDash statuses (from `dd-cli order status`) mapped to the app's order status. */
+export function mapDdStatus(dd: string): OrderStatus {
+  if (dd === "pending" || dd === "") return "processing";
+  if (dd === "completed") return "completed";
+  if (dd === "cancelled") return "cancelled";
+  if (dd === "action_required" || dd === "order_declined") return "needs_action";
+  return "placed";
+}

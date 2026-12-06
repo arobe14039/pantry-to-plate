@@ -50,3 +50,4 @@ use the editor.
 - Prices: startPriceCheck runs in the background (data.prices, status polled by the Meals page): build-grocery-list in batches gives price/original_price (sales), find-items finds cheaper same-kind products (swappedFrom); recipeCost() estimates per recipe, and buildCart buys the cheaper pick when the store matches. Coupons use promo list/apply/remove on the open cart.
 - Recipes favor American dishes; /tmp gen step converts UK wording and °C/gas marks to US terms and °F, and labels UK/US/Canadian areas "American".
 - Store search (find-items, item-details) reads product fields defensively in parseItem(); with no cart open, adding an item starts one at settings.storeId via startCart().
+- Own recipes live in data.customRecipes (ids "my-…", custom: true), edited at /my-recipe via saveRecipe/deleteRecipe; StoreSearch (src/components/store-search.tsx) is shared by Cart, Meals search and the recipe editor (onPick).

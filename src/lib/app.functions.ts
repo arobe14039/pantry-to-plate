@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { norm, qtyPlan, weekStartOf, type Order, type Promo } from "./meals";
+import { norm, qtyPlan, weekStartOf, type Order, type Promo, type Recipe } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
 import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, applyPromo, buildCart, listPromos, priceIngredients, removePromo, checkoutUrl, deleteCart, findItems, itemDetails, startCart, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
@@ -40,6 +40,42 @@ export const toggleFavorite = createServerFn({ method: "POST" })
     updateData((d) => {
       const f = d.favorites ?? [];
       d.favorites = f.includes(data.recipeId) ? f.filter((x) => x !== data.recipeId) : [...f, data.recipeId];
+    }),
+  );
+
+const recipeSchema = z.object({
+  id: z.string().max(80).optional(),
+  name: z.string().trim().min(1).max(120),
+  meal: z.enum(["lunch", "dinner"]),
+  minutes: z.number().int().min(1).max(1440),
+  servings: z.number().int().min(1).max(20),
+  methods: z.array(z.enum(["one-pot", "slow-cooker", "sheet-pan"])).max(3),
+  image: z.string().url().startsWith("https://").max(500).optional(),
+  ingredients: z.array(z.object({ name: z.string().trim().min(1).max(120), qty: z.number().min(0).max(1000), unit: z.string().trim().min(1).max(20), staple: z.boolean().optional() })).min(1).max(60),
+  steps: z.array(z.string().trim().min(1).max(2000)).max(40),
+});
+
+/** Creates or updates one of the user's own recipes. Built-in recipes can't be edited. */
+export const saveRecipe = createServerFn({ method: "POST" })
+  .inputValidator((d) => recipeSchema.parse(d))
+  .handler(({ data }) =>
+    updateData((d) => {
+      const id = data.id && d.customRecipes.some((r) => r.id === data.id) ? data.id : `my-${newId()}`;
+      const { image, ...rest } = data;
+      const r: Recipe = { ...rest, id, tags: [], cuisine: "My recipe", custom: true, ingredients: data.ingredients.map(({ staple, ...i }) => (staple ? { ...i, staple } : i)), ...(image ? { image } : {}) };
+      const i = d.customRecipes.findIndex((x) => x.id === id);
+      if (i >= 0) d.customRecipes[i] = r; else d.customRecipes.push(r);
+      return { id };
+    }),
+  );
+
+export const deleteRecipe = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().max(80) }).parse(d))
+  .handler(({ data }) =>
+    updateData((d) => {
+      d.customRecipes = d.customRecipes.filter((r) => r.id !== data.id);
+      d.favorites = (d.favorites ?? []).filter((x) => x !== data.id);
+      for (const w of Object.values(d.weeks)) w.selected = w.selected.filter((x) => x !== data.id);
     }),
   );
 

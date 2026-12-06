@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Heart, Check, Clock, CookingPot, ExternalLink, Flame, Loader2, Plus, RefreshCw, Search, Sheet, Tag, Ticket } from "lucide-react";
+import { ChefHat, Pencil, Heart, Check, Clock, CookingPot, ExternalLink, Flame, Loader2, Plus, RefreshCw, Search, Sheet, Tag, Ticket } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { getDoorDashStatus, getPromos, getRecipe, startPriceCheck, toggleFavorit
 import { buildShoppingList, filterRecipes, fmtQty, norm, recipeCost, type CookMethod, type MealType, type Recipe, type RecipeCost } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { StoreSearch } from "@/components/store-search";
 
 const SORTS = { recommended: "Recommended", time: "Cook time", cost: "Lowest cost", savings: "Biggest savings" } as const;
 type Sort = keyof typeof SORTS;
@@ -19,7 +20,7 @@ const METHODS: Record<CookMethod, { label: string; icon: typeof CookingPot }> = 
   "slow-cooker": { label: "Crock pot", icon: Flame },
   "sheet-pan": { label: "Sheet pan", icon: Sheet },
 };
-type Search = { meal?: MealType | undefined; sort?: Sort | undefined; method?: CookMethod | undefined; quick?: boolean | undefined; sale?: boolean | undefined; q?: string | undefined; fav?: boolean | undefined };
+type Search = { meal?: MealType | undefined; sort?: Sort | undefined; method?: CookMethod | undefined; quick?: boolean | undefined; sale?: boolean | undefined; q?: string | undefined; fav?: boolean | undefined; mine?: boolean | undefined };
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): Search => {
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/")({
       ...(typeof method === "string" && method in METHODS ? { method: method as CookMethod } : {}),
       ...(s["quick"] === true || s["quick"] === "true" ? { quick: true } : {}),
       ...(s["sale"] === true || s["sale"] === "true" ? { sale: true } : {}),
+      ...(s["mine"] === true || s["mine"] === "true" ? { mine: true } : {}),
       ...(s["fav"] === true || s["fav"] === "true" ? { fav: true } : {}),
       ...(typeof q === "string" && q ? { q: q.slice(0, 60) } : {}),
     };
@@ -60,6 +62,9 @@ function MealsPage() {
   const toggle = useAction(toggleMeal);
   const fave = useAction(toggleFavorite);
   const favs = new Set(data.favorites);
+  // Store search waits until typing pauses, so each keystroke isn't a DoorDash call.
+  const [storeQ, setStoreQ] = useState((raw.q ?? "").trim());
+  useEffect(() => { const t = setTimeout(() => setStoreQ((raw.q ?? "").trim()), 800); return () => clearTimeout(t); }, [raw.q]);
   const check = useAction(startPriceCheck);
   const dd = useQuery({ queryKey: ["dd-status"], queryFn: () => getDoorDashStatus() });
   const promos = useQuery({ queryKey: ["promos", data.prices.storeId ?? ""], queryFn: () => getPromos(), enabled: dd.data?.ok === true });
@@ -99,6 +104,7 @@ function MealsPage() {
     && (!search.method || r.methods.includes(search.method))
     && (!search.quick || r.minutes <= 30)
     && (!search.fav || favs.has(r.id))
+    && (!search.mine || !!r.custom)
     && (!search.sale || (costs.get(r.id)?.saleCents ?? 0) > 0)
     && (!q || norm(r.name).includes(q) || (r.cuisine && norm(r.cuisine).includes(q)) || r.ingredients.some((i) => norm(i.name).includes(q))));
   const c = (r: Recipe) => costs.get(r.id)!;
@@ -218,6 +224,7 @@ function MealsPage() {
             </select>
           </div>
           <div className="flex flex-wrap gap-1.5" aria-label="Filters">
+            <Chip on={!!search.mine} onClick={() => set({ mine: search.mine ? undefined : true })}><ChefHat className="size-3.5" /> My recipes</Chip>
             <Chip on={!!search.fav} onClick={() => set({ fav: search.fav ? undefined : true })}><Heart className={cn("size-3.5", search.fav && "fill-current")} /> Favorites{favs.size ? ` (${favs.size})` : ""}</Chip>
             {(Object.keys(METHODS) as CookMethod[]).map((m) => {
               const { label, icon: Icon } = METHODS[m];
@@ -238,6 +245,7 @@ function MealsPage() {
           </Button>
         )}
         {search.fav && favs.size === 0 && <p className="text-sm text-muted-foreground">Tap the heart on a recipe to save it here for future weeks.</p>}
+        <Button asChild variant="outline" size="sm"><Link to="/my-recipe"><Plus /> New recipe</Link></Button>
         {shown.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">No recipes match. Clear a filter{allowed.length < data.recipes.length ? " or loosen your diet in Settings" : ""}.</p>
         ) : (
@@ -250,6 +258,12 @@ function MealsPage() {
           </ul>
         )}
       </section>
+
+      {storeQ.length >= 2 && (
+        data.settings.storeId
+          ? <StoreSearch key={storeQ} disabled={false} order={data.orders.find((o) => o.status === "preview")} storeName={data.settings.storeQuery} initialQuery={storeQ} title={`Items at the store matching "${storeQ}"`} />
+          : <p className="text-sm text-muted-foreground">To search the store for individual items, <Link to="/settings" className="underline">pick your grocery store in Settings</Link>.</p>
+      )}
 
       <RecipeDialog recipe={open} cost={open ? costs.get(open.id) : undefined} on={!!open && data.selected.includes(open.id)} busy={toggle.isPending} fav={!!open && favs.has(open.id)} onFav={() => open && fave.mutate({ recipeId: open.id })}
         onToggle={() => open && toggle.mutate({ recipeId: open.id })} onClose={() => setOpenId(undefined)} />
@@ -285,7 +299,7 @@ function ClientTime({ iso }: { iso?: string | undefined }) {
 
 function RecipeImage({ recipe: r, className }: { recipe: Recipe; className?: string }) {
   return r.image ? (
-    <img src={`${r.image}/medium`} alt={r.name} width={500} height={375} loading="lazy" className={cn("w-full bg-muted object-cover", className)} />
+    <img src={r.image.includes("themealdb.com/images/media/meals") ? `${r.image}/medium` : r.image} alt={r.name} width={500} height={375} loading="lazy" className={cn("w-full bg-muted object-cover", className)} />
   ) : (
     <div className={cn("grid w-full place-items-center bg-muted text-muted-foreground", className)}><CookingPot className="size-8" /></div>
   );
@@ -382,6 +396,7 @@ function RecipeDialog({ recipe: r, cost, on, busy, fav, onFav, onToggle, onClose
                 )}
               </section>
               <div className="flex flex-col gap-2 sm:flex-row">
+                {r.custom && <Button asChild variant="outline"><Link to="/my-recipe" search={{ id: r.id }}><Pencil /> Edit</Link></Button>}
                 <Button variant="outline" aria-pressed={fav} onClick={onFav}><Heart className={cn(fav && "fill-current text-accent")} /> {fav ? "Favorited" : "Favorite"}</Button>
                 <Button className="flex-1" disabled={busy} onClick={onToggle}>{on ? <><Check /> In this week's plan</> : <><Plus /> Add to this week</>}</Button>
                 {r.source && <Button variant="outline" asChild><a href={r.source} target="_blank" rel="noreferrer"><ExternalLink /> Original recipe</a></Button>}

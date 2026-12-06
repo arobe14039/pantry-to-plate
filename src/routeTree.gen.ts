@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as MyRecipeRouteImport } from './routes/my-recipe'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PantryRouteImport } from './routes/pantry'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -31,6 +32,11 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyRecipeRoute = MyRecipeRouteImport.update({
+  id: '/my-recipe',
+  path: '/my-recipe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/my-recipe': typeof MyRecipeRoute
   '/orders': typeof OrdersRoute
   '/pantry': typeof PantryRoute
   '/settings': typeof SettingsRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/my-recipe': typeof MyRecipeRoute
   '/orders': typeof OrdersRoute
   '/pantry': typeof PantryRoute
   '/settings': typeof SettingsRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/my-recipe': typeof MyRecipeRoute
   '/orders': typeof OrdersRoute
   '/pantry': typeof PantryRoute
   '/settings': typeof SettingsRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/my-recipe'
     | '/orders'
     | '/pantry'
     | '/settings'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/my-recipe'
     | '/orders'
     | '/pantry'
     | '/settings'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/my-recipe'
     | '/orders'
     | '/pantry'
     | '/settings'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  MyRecipeRoute: typeof MyRecipeRoute
   OrdersRoute: typeof OrdersRoute
   PantryRoute: typeof PantryRoute
   SettingsRoute: typeof SettingsRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-recipe': {
+      id: '/my-recipe'
+      path: '/my-recipe'
+      fullPath: '/my-recipe'
+      preLoaderRoute: typeof MyRecipeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  MyRecipeRoute: MyRecipeRoute,
   OrdersRoute: OrdersRoute,
   PantryRoute: PantryRoute,
   SettingsRoute: SettingsRoute,

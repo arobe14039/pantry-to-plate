@@ -1,5 +1,5 @@
 name: Pantry & Plate
-version: "0.1.13"
+version: "0.1.14"
 slug: meal_planner
 description: Weekly meal planner with pantry tracking and DoorDash grocery ordering via dd-cli.
 image: "ghcr.io/arobe14039/pantry-to-plate"

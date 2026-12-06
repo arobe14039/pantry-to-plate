@@ -234,14 +234,33 @@ export async function deleteCart(cartUuid: string): Promise<void> {
 
 const pick = (e: Json, ...keys: string[]) => { for (const k of keys) { const v = e[k]; const s = str(v) ?? money(v); if (s?.trim()) return s.trim(); } return undefined; };
 const https = (v: unknown) => { const s = str(v) ?? str(obj(v)["url"]); return s?.startsWith("https://") ? s : undefined; };
-const centsText = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? `$${(v / 100).toFixed(2)}` : undefined);
+
+/** Turns any DoorDash price shape ("$3.99", 3.99, 399 cents, {display_string}, {unit_amount}) into "$3.99". */
+function priceText(v: unknown, key = ""): string | undefined {
+  if (typeof v === "string") { const t = v.trim(); if (!t) return undefined; if (/^\$/.test(t)) return t; const n = Number(t); return Number.isFinite(n) && n > 0 ? priceText(n, key) : /\d/.test(t) ? t : undefined; }
+  if (typeof v === "number") { if (!(v > 0)) return undefined; const cents = /cents|amount/i.test(key) || (Number.isInteger(v) && v >= 100); return `$${(cents ? v / 100 : v).toFixed(2)}`; }
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const o = v as Json;
+    return priceText(o["display_string"], "") ?? priceText(o["unit_amount"], "unit_amount") ?? priceText(o["amount"], "amount") ?? priceText(o["value"], key);
+  }
+  return undefined;
+}
+function priceOf(e: Json, ...keys: string[]) { for (const k of keys) { const s = priceText(e[k], k); if (s) return s; } return undefined; }
+/** Last resort: any field whose name mentions price (not unit/original/strikethrough), one level deep. */
+function scanPrice(e: Json): string | undefined {
+  const ok = (k: string) => /price/i.test(k) && !/unit|per|original|strike|base|regular/i.test(k);
+  for (const [k, v] of Object.entries(e)) if (ok(k)) { const s = priceText(v, k); if (s) return s; }
+  for (const v of Object.values(e)) if (v && typeof v === "object" && !Array.isArray(v)) for (const [k, w] of Object.entries(v as Json)) if (ok(k)) { const s = priceText(w, k); if (s) return s; }
+  return undefined;
+}
 
 /** Reads whatever product fields DoorDash sent; field names vary, so try the known spellings. */
 function parseItem(e: Json): StoreItem | undefined {
   const itemId = str(e["item_id"] ?? e["id"]);
   if (!itemId) return undefined;
-  const price = pick(e, "price", "display_price", "price_display") ?? centsText(e["price_cents"] ?? e["unit_amount"]);
-  const original = pick(e, "original_price", "strikethrough_price", "base_price");
+  const price = priceOf(e, "price", "display_price", "price_display", "price_monetary_fields", "unit_price_monetary_fields", "price_cents", "unit_amount", "current_price", "sale_price", "item_price")
+    ?? scanPrice(e);
+  const original = priceOf(e, "original_price", "strikethrough_price", "strikethrough_price_monetary_fields", "base_price", "regular_price");
   const image = https(e["image_url"] ?? e["img_url"] ?? e["image"] ?? e["photo_url"] ?? arr(e["images"])[0]);
   const stock = e["in_stock"] ?? e["is_available"] ?? e["available"];
   const raw: Record<string, string | boolean | undefined> = {
@@ -276,7 +295,8 @@ export async function findItems(storeId: string, query: string): Promise<StoreIt
 /** Full product info (`item-details`): description, photos, required choices, menu id. */
 export async function itemDetails(storeId: string, itemId: string): Promise<ItemDetails & { menuId?: string }> {
   const r = body(await dd(["item-details", "--store-id", storeId, "--item-id", itemId]));
-  const e = { ...r, ...obj(r["item"]) };
+  const e = { ...r, ...obj(r["result"]), ...obj(r["item"]) };
+  if (!priceOf(e, "price") && !scanPrice(e)) console.warn("[item-details] no price field; keys:", Object.keys(e).join(","));
   const base = parseItem(e) ?? { itemId, name: "Item" };
   const images = [...new Set([base.image, ...arr(e["images"]).map(https), ...(Array.isArray(e["image_urls"]) ? (e["image_urls"] as unknown[]).map(https) : [])].filter((x): x is string => !!x))];
   const options = arr(e["options"] ?? e["option_lists"] ?? e["extras"]).flatMap((o) => (o["required"] === true || Number(o["min_num_options"] ?? 0) > 0 ? [str(o["name"]) ?? "an option"] : []));

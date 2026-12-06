@@ -149,6 +149,7 @@ export type AppData = {
   weeks: Record<string, Week>;
   orders: Order[];
   prices?: PriceBook;
+  favorites?: string[]; // recipe ids the user starred
 };
 
 export const DEFAULT_SETTINGS: Settings = {

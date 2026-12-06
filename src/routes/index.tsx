@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Check, Clock, CookingPot, ExternalLink, Flame, Loader2, Plus, RefreshCw, Search, Sheet, Tag, Ticket } from "lucide-react";
+import { Heart, Check, Clock, CookingPot, ExternalLink, Flame, Loader2, Plus, RefreshCw, Search, Sheet, Tag, Ticket } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/hooks/use-action";
-import { getDoorDashStatus, getPromos, getRecipe, startPriceCheck, toggleMeal } from "@/lib/app.functions";
+import { getDoorDashStatus, getPromos, getRecipe, startPriceCheck, toggleFavorite, toggleMeal } from "@/lib/app.functions";
 import { buildShoppingList, filterRecipes, fmtQty, norm, recipeCost, type CookMethod, type MealType, type Recipe, type RecipeCost } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ const METHODS: Record<CookMethod, { label: string; icon: typeof CookingPot }> = 
   "slow-cooker": { label: "Crock pot", icon: Flame },
   "sheet-pan": { label: "Sheet pan", icon: Sheet },
 };
-type Search = { meal?: MealType | undefined; sort?: Sort | undefined; method?: CookMethod | undefined; quick?: boolean | undefined; sale?: boolean | undefined; q?: string | undefined };
+type Search = { meal?: MealType | undefined; sort?: Sort | undefined; method?: CookMethod | undefined; quick?: boolean | undefined; sale?: boolean | undefined; q?: string | undefined; fav?: boolean | undefined };
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): Search => {
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/")({
       ...(typeof method === "string" && method in METHODS ? { method: method as CookMethod } : {}),
       ...(s["quick"] === true || s["quick"] === "true" ? { quick: true } : {}),
       ...(s["sale"] === true || s["sale"] === "true" ? { sale: true } : {}),
+      ...(s["fav"] === true || s["fav"] === "true" ? { fav: true } : {}),
       ...(typeof q === "string" && q ? { q: q.slice(0, 60) } : {}),
     };
   },
@@ -57,6 +58,8 @@ function MealsPage() {
   const navigate = Route.useNavigate();
   const set = (patch: Partial<Search>) => navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true });
   const toggle = useAction(toggleMeal);
+  const fave = useAction(toggleFavorite);
+  const favs = new Set(data.favorites);
   const check = useAction(startPriceCheck);
   const dd = useQuery({ queryKey: ["dd-status"], queryFn: () => getDoorDashStatus() });
   const promos = useQuery({ queryKey: ["promos", data.prices.storeId ?? ""], queryFn: () => getPromos(), enabled: dd.data?.ok === true });
@@ -95,6 +98,7 @@ function MealsPage() {
   let shown = allowed.filter((r) => r.meal === search.meal
     && (!search.method || r.methods.includes(search.method))
     && (!search.quick || r.minutes <= 30)
+    && (!search.fav || favs.has(r.id))
     && (!search.sale || (costs.get(r.id)?.saleCents ?? 0) > 0)
     && (!q || norm(r.name).includes(q) || (r.cuisine && norm(r.cuisine).includes(q)) || r.ingredients.some((i) => norm(i.name).includes(q))));
   const c = (r: Recipe) => costs.get(r.id)!;
@@ -102,7 +106,7 @@ function MealsPage() {
   if (search.sort === "time") shown = [...shown].sort((a, b) => a.minutes - b.minutes);
   else if (search.sort === "cost") shown = [...shown].sort((a, b) => perServing(a) - perServing(b));
   else if (search.sort === "savings") shown = [...shown].sort((a, b) => c(b).saleCents - c(a).saleCents);
-  else shown = [...shown].sort((a, b) => (c(b).saleCents > 0 ? 1 : 0) - (c(a).saleCents > 0 ? 1 : 0) || c(b).covered - c(a).covered || a.minutes - b.minutes);
+  else shown = [...shown].sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)) || (c(b).saleCents > 0 ? 1 : 0) - (c(a).saleCents > 0 ? 1 : 0) || c(b).covered - c(a).covered || a.minutes - b.minutes);
 
   const onSale = allowed.filter((r) => c(r).saleCents > 0).sort((a, b) => c(b).saleCents - c(a).saleCents).slice(0, 8);
   const open = data.recipes.find((r) => r.id === openId);
@@ -214,6 +218,7 @@ function MealsPage() {
             </select>
           </div>
           <div className="flex flex-wrap gap-1.5" aria-label="Filters">
+            <Chip on={!!search.fav} onClick={() => set({ fav: search.fav ? undefined : true })}><Heart className={cn("size-3.5", search.fav && "fill-current")} /> Favorites{favs.size ? ` (${favs.size})` : ""}</Chip>
             {(Object.keys(METHODS) as CookMethod[]).map((m) => {
               const { label, icon: Icon } = METHODS[m];
               return <Chip key={m} on={search.method === m} onClick={() => set({ method: search.method === m ? undefined : m })}><Icon className="size-3.5" /> {label}</Chip>;
@@ -227,20 +232,26 @@ function MealsPage() {
           {pickedHere >= goal ? `You've picked ${pickedHere} ${search.meal}s.` : `Pick ${goal - pickedHere} more ${search.meal}${goal - pickedHere === 1 ? "" : "s"}.`} {shown.length} recipes
         </p>
 
+        {search.fav && shown.some((r) => !data.selected.includes(r.id)) && (
+          <Button variant="outline" disabled={toggle.isPending} onClick={async () => { for (const r of shown) if (!data.selected.includes(r.id)) await toggle.mutateAsync({ recipeId: r.id }); }}>
+            <Plus /> Add all favorite {search.meal}s to this week
+          </Button>
+        )}
+        {search.fav && favs.size === 0 && <p className="text-sm text-muted-foreground">Tap the heart on a recipe to save it here for future weeks.</p>}
         {shown.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">No recipes match. Clear a filter{allowed.length < data.recipes.length ? " or loosen your diet in Settings" : ""}.</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2" aria-label="Recipes">
             {shown.map((r) => (
               <RecipeCard key={r.id} recipe={r} cost={c(r)} servings={s.householdServings} hasPrices={hasPrices}
-                on={data.selected.includes(r.id)} busy={toggle.isPending}
+                on={data.selected.includes(r.id)} busy={toggle.isPending} fav={favs.has(r.id)} onFav={() => fave.mutate({ recipeId: r.id })}
                 onToggle={() => toggle.mutate({ recipeId: r.id })} onOpen={() => setOpenId(r.id)} />
             ))}
           </ul>
         )}
       </section>
 
-      <RecipeDialog recipe={open} cost={open ? costs.get(open.id) : undefined} on={!!open && data.selected.includes(open.id)} busy={toggle.isPending}
+      <RecipeDialog recipe={open} cost={open ? costs.get(open.id) : undefined} on={!!open && data.selected.includes(open.id)} busy={toggle.isPending} fav={!!open && favs.has(open.id)} onFav={() => open && fave.mutate({ recipeId: open.id })}
         onToggle={() => open && toggle.mutate({ recipeId: open.id })} onClose={() => setOpenId(undefined)} />
     </div>
   );
@@ -284,14 +295,15 @@ function MethodBadges({ recipe: r }: { recipe: Recipe }) {
   return <>{r.methods.map((m) => <Badge key={m} variant="secondary">{METHODS[m].label}</Badge>)}</>;
 }
 
-function RecipeCard({ recipe: r, cost, servings, hasPrices, on, busy, onToggle, onOpen }: { recipe: Recipe; cost: RecipeCost; servings: number; hasPrices: boolean; on: boolean; busy: boolean; onToggle: () => void; onOpen: () => void }) {
+function RecipeCard({ recipe: r, cost, servings, hasPrices, on, busy, fav, onFav, onToggle, onOpen }: { recipe: Recipe; cost: RecipeCost; servings: number; hasPrices: boolean; on: boolean; busy: boolean; fav: boolean; onFav: () => void; onToggle: () => void; onOpen: () => void }) {
   return (
     <li className={cn("overflow-hidden rounded-2xl border bg-card transition-colors", on && "border-primary ring-2 ring-primary/30")}>
       <button type="button" onClick={onOpen} className="relative block w-full text-left" aria-label={`View ${r.name}`}>
         <RecipeImage recipe={r} className="aspect-[4/3]" />
         {cost.saleCents > 0 && <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">Save {usd(cost.saleCents)}</span>}
       </button>
-      <div className="space-y-2 p-4">
+      <div className="relative space-y-2 p-4">
+        <FavButton fav={fav} name={r.name} onClick={onFav} className="absolute -top-12 right-3" />
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
             <button type="button" onClick={onOpen} className="text-left font-medium leading-snug">{r.name}</button>
@@ -314,7 +326,7 @@ function RecipeCard({ recipe: r, cost, servings, hasPrices, on, busy, onToggle, 
   );
 }
 
-function RecipeDialog({ recipe: r, cost, on, busy, onToggle, onClose }: { recipe?: Recipe | undefined; cost?: RecipeCost | undefined; on: boolean; busy: boolean; onToggle: () => void; onClose: () => void }) {
+function RecipeDialog({ recipe: r, cost, on, busy, fav, onFav, onToggle, onClose }: { recipe?: Recipe | undefined; cost?: RecipeCost | undefined; on: boolean; busy: boolean; fav: boolean; onFav: () => void; onToggle: () => void; onClose: () => void }) {
   const { data } = useSuspenseQuery(stateQuery);
   const full = useQuery({ queryKey: ["recipe", r?.id], queryFn: () => getRecipe({ data: { id: r!.id } }), enabled: !!r });
   const s = data.settings;
@@ -370,6 +382,7 @@ function RecipeDialog({ recipe: r, cost, on, busy, onToggle, onClose }: { recipe
                 )}
               </section>
               <div className="flex flex-col gap-2 sm:flex-row">
+                <Button variant="outline" aria-pressed={fav} onClick={onFav}><Heart className={cn(fav && "fill-current text-accent")} /> {fav ? "Favorited" : "Favorite"}</Button>
                 <Button className="flex-1" disabled={busy} onClick={onToggle}>{on ? <><Check /> In this week's plan</> : <><Plus /> Add to this week</>}</Button>
                 {r.source && <Button variant="outline" asChild><a href={r.source} target="_blank" rel="noreferrer"><ExternalLink /> Original recipe</a></Button>}
               </div>
@@ -378,5 +391,14 @@ function RecipeDialog({ recipe: r, cost, on, busy, onToggle, onClose }: { recipe
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FavButton({ fav, name, onClick, className }: { fav: boolean; name: string; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={fav} aria-label={fav ? `Remove ${name} from favorites` : `Favorite ${name}`}
+      className={cn("grid size-9 place-items-center rounded-full bg-background/90 shadow-sm backdrop-blur-sm transition-colors hover:bg-background", className)}>
+      <Heart className={cn("size-4", fav ? "fill-accent text-accent" : "text-foreground")} />
+    </button>
   );
 }

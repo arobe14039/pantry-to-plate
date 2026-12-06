@@ -17,6 +17,7 @@ export const getState = createServerFn({ method: "GET" }).handler(async () => {
     prices: d.prices ?? { status: "idle" as const, items: {} },
     week,
     selected: d.weeks[week]?.selected ?? [],
+    favorites: d.favorites ?? [],
     mock: await isMock(),
   };
 });
@@ -30,6 +31,15 @@ export const toggleMeal = createServerFn({ method: "POST" })
       w.selected = w.selected.includes(data.recipeId)
         ? w.selected.filter((x) => x !== data.recipeId)
         : [...w.selected, data.recipeId];
+    }),
+  );
+
+export const toggleFavorite = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ recipeId: z.string().max(80) }).parse(d))
+  .handler(({ data }) =>
+    updateData((d) => {
+      const f = d.favorites ?? [];
+      d.favorites = f.includes(data.recipeId) ? f.filter((x) => x !== data.recipeId) : [...f, data.recipeId];
     }),
   );
 

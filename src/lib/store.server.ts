@@ -17,6 +17,7 @@ export async function readData(): Promise<AppData> {
       weeks: raw.weeks ?? {},
       orders: raw.orders ?? [],
       ...(raw.prices ? { prices: raw.prices } : {}),
+      ...(raw.favorites ? { favorites: raw.favorites } : {}),
     };
   } catch {
     return { settings: DEFAULT_SETTINGS, pantry: [], customRecipes: [], weeks: {}, orders: [] };

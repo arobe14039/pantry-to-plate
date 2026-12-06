@@ -23,7 +23,7 @@ fi
 [ -z "$BIN" ] && [ -d "$DD_DIR" ] && BIN="$(find_bin "$DD_DIR")"
 if [ -n "$BIN" ]; then export DD_CLI_PATH="$BIN"; echo "Using dd-cli at $BIN ($("$BIN" --version 2>/dev/null || echo unknown version))"
 else export DD_CLI_MOCK=true; echo "dd-cli not found in $DD_DIR - running in test mode"; fi
-[ -z "$TOKEN" ] && [ -n "$BIN" ] && echo "WARNING: dd_cli_access_token is empty; DoorDash calls will fail until you add one."
+[ -z "$TOKEN" ] && [ -n "$BIN" ] && echo "DoorDash: sign in from the app under Settings -> DoorDash (no token needed here)."
 
 export TICK_SECRET="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 # The app listens on 3001; ingress-proxy.mjs on $PORT (3000) fronts it for HA ingress.

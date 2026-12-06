@@ -133,14 +133,15 @@ export const signOutDoorDash = createServerFn({ method: "POST" }).handler(() => 
 export const getDoorDashAccount = createServerFn({ method: "GET" }).handler(async () => {
   const auth = await authStatus();
   if (!auth.ok) return { auth, cards: [], addresses: [], stores: [] };
-  const [cards, addresses, stores] = await Promise.all([listCards().catch(() => []), listAddresses().catch(() => []), nearbyStores().catch(() => [])]);
-  return { auth, cards, addresses, stores };
+  let cardsError: string | undefined;
+  const [cards, addresses, stores] = await Promise.all([listCards().catch((e: unknown) => { cardsError = errMsg(e); return []; }), listAddresses().catch(() => []), nearbyStores().catch(() => [])]);
+  return { auth, cards, addresses, stores, ...(cardsError ? { cardsError } : {}) };
 });
 
 export const setDoorDashDefault = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ kind: z.enum(["card", "address"]), id: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
-    if (data.kind === "card") await setDefaultCard(data.id);
+    if (data.kind === "card") { await setDefaultCard(data.id); }
     else await setDefaultAddress(data.id);
   });
 

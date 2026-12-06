@@ -549,9 +549,14 @@ export type Address = { id: string; label: string; isDefault: boolean };
 
 export async function listCards(): Promise<Card[]> {
   const r = body(await dd(["payment-method", "list"]));
-  return arr(r["payment_methods"] ?? r["cards"]).flatMap((c) => {
-    const id = str(c["card_id"] ?? c["id"]);
-    return id ? [{ id, name: str(c["display_name"]) ?? "Card", isDefault: c["is_default"] === true }] : [];
+  const list = arr(r["payment_methods"] ?? r["cards"] ?? r["methods"] ?? obj(r["payment"])["payment_methods"]);
+  return list.flatMap((raw) => {
+    const c = { ...raw, ...obj(raw["card"]) };
+    const id = str(c["card_id"] ?? c["payment_method_id"] ?? c["id"] ?? c["uuid"]);
+    const brand = str(c["brand"] ?? c["type"] ?? c["card_type"]);
+    const last4 = str(c["last4"] ?? c["last_four"]);
+    const name = str(c["display_name"]) ?? (brand || last4 ? `${brand ?? "Card"}${last4 ? ` ending in ${last4}` : ""}` : "Card");
+    return id ? [{ id, name, isDefault: c["is_default"] === true || c["is_selected"] === true || c["default"] === true }] : [];
   });
 }
 

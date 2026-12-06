@@ -123,16 +123,25 @@ function SettingsPage() {
             <p className="text-xs text-muted-foreground">Changes your DoorDash default address for every order.</p>
           </div>
         )}
+        {dd.data && auth?.ok && dd.data.cards.length === 0 && (
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">Card for orders</p>
+            <p className="text-xs text-muted-foreground">
+              {"cardsError" in dd.data && dd.data.cardsError ? `Couldn't load your cards: ${dd.data.cardsError}` : "DoorDash didn't return any saved cards for this account."}{" "}
+              <a className="underline" href="https://www.doordash.com/consumer/payment/" target="_blank" rel="noreferrer">Add a card in DoorDash</a>, then reload this page.
+            </p>
+          </div>
+        )}
         {dd.data && dd.data.cards.length > 0 && (
           <div className="space-y-1.5">
-            <Label htmlFor="dd-card">Default card</Label>
+            <Label htmlFor="dd-card">Card for orders</Label>
             <select id="dd-card" className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={setDefault.isPending}
               value={dd.data.cards.find((c) => c.isDefault)?.id ?? ""}
               onChange={(e) => setDefault.mutate({ kind: "card", id: e.target.value })}>
               {!dd.data.cards.some((c) => c.isDefault) && <option value="">Choose a card</option>}
               {dd.data.cards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <p className="text-xs text-muted-foreground">You can still pick a different card on each order.</p>
+            <p className="text-xs text-muted-foreground">Used for every order (it becomes your DoorDash default). You can still pick a different card at checkout.</p>
           </div>
         )}
         <div className="space-y-1.5">

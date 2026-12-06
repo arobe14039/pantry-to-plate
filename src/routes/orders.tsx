@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useAction } from "@/hooks/use-action";
-import { approveOrder, dismissOrder, getDoorDashAccount, refreshOrder, updatePreview } from "@/lib/app.functions";
+import { approveOrder, dismissOrder, getDoorDashAccount, refreshOrder, setDoorDashDefault, updatePreview } from "@/lib/app.functions";
 import { DD_STATUS_TEXT, TRACK_STEPS, trackStep, type Order, type OrderStatus } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -203,6 +203,7 @@ function PreviewPanel({ order: o }: { order: Order }) {
   const approve = useAction(approveOrder);
   const dismiss = useAction(dismissOrder);
   const update = useAction(updatePreview);
+  const setDefault = useAction(setDoorDashDefault);
   const account = useQuery({ queryKey: ["dd-account"], queryFn: () => getDoorDashAccount() });
   const pickup = o.fulfillment === "PICKUP";
   const [tipCents, setTipCents] = useState(o.suggestedTipCents ?? 0);
@@ -260,15 +261,25 @@ function PreviewPanel({ order: o }: { order: Order }) {
 
       <section className="space-y-2">
         <h3 className="flex items-center gap-1.5 text-sm font-semibold"><CreditCard className="size-4" /> Payment</h3>
-        {ch.scheduledTime ? (
-          <p className="text-sm">{o.cardName ? `Your default card, ${o.cardName}` : "Your default DoorDash payment method"} <span className="text-xs text-muted-foreground">(scheduled orders always use the default)</span></p>
-        ) : account.data && account.data.cards.length > 1 ? (
-          <select aria-label="Card to charge" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={o.cardId ?? ""} disabled={busy}
-            onChange={(e) => update.mutate({ ...base, cardId: e.target.value, ...(ch.priority ? { priority: true } : {}) })}>
-            {account.data.cards.map((k) => <option key={k.id} value={k.id}>{k.name}{k.isDefault ? " (default)" : ""}</option>)}
-          </select>
+        {account.data && account.data.cards.length > 0 ? (
+          <>
+            <select aria-label="Card to charge" className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={busy || setDefault.isPending}
+              value={o.cardId ?? account.data.cards.find((k) => ch.scheduledTime ? k.isDefault : k.name === o.cardName)?.id ?? account.data.cards.find((k) => k.isDefault)?.id ?? ""}
+              onChange={async (e) => {
+                const cardId = e.target.value;
+                if (ch.scheduledTime) {
+                  // Scheduled orders always charge the DoorDash default, so switch the default first.
+                  await setDefault.mutateAsync({ kind: "card", id: cardId });
+                  await account.refetch();
+                  update.mutate({ ...base, scheduledTime: ch.scheduledTime, ...(ch.scheduledLabel ? { scheduledLabel: ch.scheduledLabel } : {}) });
+                } else update.mutate({ ...base, cardId, ...(ch.priority ? { priority: true } : {}) });
+              }}>
+              {account.data.cards.map((k) => <option key={k.id} value={k.id}>{k.name}{k.isDefault ? " (default)" : ""}</option>)}
+            </select>
+            {ch.scheduledTime && <p className="text-xs text-muted-foreground">Scheduled orders charge your DoorDash default card, so picking a card here also makes it your default.</p>}
+          </>
         ) : (
-          <p className="text-sm">{o.cardName ?? "Your default DoorDash payment method"}</p>
+          <p className="text-sm">{account.isLoading ? "Loading your saved cards…" : (o.cardName ?? "Your default DoorDash payment method")}</p>
         )}
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>Use my DoorDash credits{o.credits ? ` (${o.credits} applied)` : ""}</span>

@@ -23,6 +23,7 @@ export class DdError extends Error {
 }
 
 const FRIENDLY: Record<string, string> = {
+  CART_PAYMENT_METHOD_REQUIRED: "DoorDash couldn't charge any card on your account, so no order was placed. Pick another card at checkout, or add a card in DoorDash and try again.",
   auth_expired: "Your DoorDash sign-in expired. Sign in again under Settings → DoorDash.",
   auth_missing: "DoorDash isn't signed in. Sign in under Settings → DoorDash.",
   auth_forbidden: "DoorDash rejected the sign-in. Sign in again under Settings → DoorDash.",
@@ -99,6 +100,12 @@ async function exec(args: string[], intent = true): Promise<Json> {
         let code = "unknown";
         let message = (stderr || stdout || err.message).trim();
         const line = stderr.split("\n").find((l) => l.trim().startsWith("{"));
+        // Tool failures print a JSON result on stdout: {"success":false,"error_type":"…","error_message":"…"}
+        try {
+          const out = JSON.parse(stdout) as Json;
+          const t = str(out["error_type"]);
+          if (out["success"] === false && t) return reject(new DdError(FRIENDLY[t] ?? cleanToolMessage(str(out["error_message"]) ?? str(out["message"]) ?? t), t, exitCode));
+        } catch { /* not JSON */ }
         if (line) {
           try {
             const e = (JSON.parse(line) as { error?: { code?: string; message?: string } }).error;
@@ -111,6 +118,11 @@ async function exec(args: string[], intent = true): Promise<Json> {
       try { resolve(JSON.parse(stdout) as Json); } catch { resolve({ content: stdout }); }
     });
   });
+}
+
+/** DoorDash's messages are written for an AI agent ("Do not resubmit…"); keep only the first sentence, without the code prefix and ref. */
+function cleanToolMessage(m: string): string {
+  return (m.replace(/^[A-Z_]+:\s*/, "").replace(/\(ref:[^)]*\)/, "").split(/(?<=\.)\s/)[0] ?? m).trim().slice(0, 300);
 }
 
 async function dd(args: string[]): Promise<Json> {
@@ -577,6 +589,8 @@ export async function setDefaultAddress(addressId: string): Promise<void> {
 export async function submitOrder(cartUuid: string, tipCents: number, opts: PreviewOpts = {}): Promise<string> {
   const args = ["order", "submit", "--cart-uuid", cartUuid, "--tip-cents", String(tipCents), "--yes", ...orderFlags(opts)];
   const r = body(await dd(args));
+  const t = str(r["error_type"]);
+  if (r["success"] === false && t) throw new DdError(FRIENDLY[t] ?? cleanToolMessage(str(r["error_message"]) ?? t), t, 7);
   const reason = str(r["error_reason"]);
   if (reason) throw new DdError(reason === "AGENTIC_RESTRICTED_ITEM_NOT_ALLOWED" ? "This cart has age-restricted items, so it has to be finished in the DoorDash app." : reason, "tool", 7);
   const uuid = str(r["order_uuid"]);

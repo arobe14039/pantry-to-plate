@@ -163,6 +163,12 @@ export function CheckoutPanel({ order: o, onPlaced }: { order: Order; onPlaced: 
             <Check /> {approve.isPending ? "Placing order…" : `Place order on ${o.cardName ?? "default card"}`}
           </Button>
         </div>
+        {o.checkoutUrl && (
+          <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+            {o.log.at(-1)}{" "}
+            <a className="font-medium underline" href={o.checkoutUrl} target="_blank" rel="noreferrer">Finish this order in DoorDash</a>
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">This places a real DoorDash order and charges the card right away.</p>
       </div>
     </div>

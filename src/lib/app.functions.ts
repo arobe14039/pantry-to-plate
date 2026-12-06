@@ -241,6 +241,12 @@ export const approveOrder = createServerFn({ method: "POST" })
       await refreshOrderStatus(o.id);
     } catch (e) {
       const code = e instanceof DdError ? e.code : "unknown";
+      // DoorDash said for certain nothing was placed: put the cart back so it can be fixed and checked out again.
+      if (code === "CART_PAYMENT_METHOD_REQUIRED") {
+        const url = await checkoutUrl(o.cartUuid).catch(() => undefined);
+        await patchOrder(o.id, (x) => { x.status = "preview"; x.log.push(errMsg(e)); if (url) x.checkoutUrl = url; });
+        throw new Error(errMsg(e));
+      }
       // A timed-out submit may still have gone through: don't offer a retry.
       const unsure = code === "timeout" || code === "unreachable" || code === "unknown";
       const url = !unsure ? await checkoutUrl(o.cartUuid).catch(() => undefined) : undefined;

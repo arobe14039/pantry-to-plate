@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Check, Clock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/hooks/use-action";
-import { toggleMeal } from "@/lib/app.functions";
+import { getDoorDashStatus, toggleMeal } from "@/lib/app.functions";
 import { filterRecipes } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/")({
 function MealsPage() {
   const { data } = useSuspenseQuery(stateQuery);
   const toggle = useAction(toggleMeal);
+  const dd = useQuery({ queryKey: ["dd-status"], queryFn: () => getDoorDashStatus() });
   const options = filterRecipes(data.recipes, data.settings);
   const goal = data.settings.mealsPerWeek;
   const picked = data.selected.length;
@@ -49,6 +50,16 @@ function MealsPage() {
           )}
         </div>
       </section>
+
+      {dd.data && !dd.data.ok && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-semibold">Connect DoorDash to order groceries</p>
+            <p className="text-sm text-muted-foreground">{dd.data.message ?? "You're not signed in yet."}</p>
+          </div>
+          <Button asChild className="shrink-0"><Link to="/settings" hash="doordash">Sign in to DoorDash</Link></Button>
+        </div>
+      )}
 
       {data.mock && (
         <p className="rounded-xl border border-dashed bg-muted px-4 py-3 text-sm text-muted-foreground">

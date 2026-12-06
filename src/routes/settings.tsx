@@ -100,13 +100,13 @@ function SettingsPage() {
       </section>
 
       <section className="space-y-3 rounded-2xl border bg-card p-4">
-        <h2 className="font-display text-lg font-semibold">DoorDash</h2>
+        <h2 id="doordash" className="font-display text-lg font-semibold">DoorDash</h2>
         <p className="text-sm" data-testid="dd-status">
           {dd.isPending ? "Checking connection…" : auth?.ok
-            ? data.mock ? "Test mode: orders are simulated." : `Signed in${auth.expiresAt ? ` until ${new Date(auth.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
+            ? data.mock ? "Test mode: the DoorDash CLI isn't installed yet, so sign-in and orders are simulated." : `Signed in${auth.expiresAt ? ` until ${new Date(auth.expiresAt).toLocaleString()}` : ""}. Tokens last about 3 days.`
             : auth?.message ?? "Not connected."}
         </p>
-        {!dd.isPending && !data.mock && <DoorDashSignIn signedIn={!!auth?.ok} />}
+        {!dd.isPending && <DoorDashSignIn signedIn={!!auth?.ok && !data.mock} testMode={data.mock} />}
         {dd.data && dd.data.addresses.length > 0 && (
           <div className="space-y-1.5">
             <Label htmlFor="dd-address">Deliver to</Label>

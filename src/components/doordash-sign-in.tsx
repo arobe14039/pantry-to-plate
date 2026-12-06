@@ -8,19 +8,19 @@ import { Label } from "@/components/ui/label";
 import { finishDoorDashSignIn, signOutDoorDash, startDoorDashSignIn } from "@/lib/app.functions";
 
 /** Two-step DoorDash sign-in (dd-cli export-token --start / --finish), run inside the add-on. */
-export function DoorDashSignIn({ signedIn }: { signedIn: boolean }) {
+export function DoorDashSignIn({ signedIn, testMode = false }: { signedIn: boolean; testMode?: boolean }) {
   const qc = useQueryClient();
   const start = useServerFn(startDoorDashSignIn);
   const finish = useServerFn(finishDoorDashSignIn);
   const out = useServerFn(signOutDoorDash);
   const [url, setUrl] = useState<string | null>(null);
   const [address, setAddress] = useState("");
-  const done = () => qc.invalidateQueries({ queryKey: ["dd-account"] });
+  const done = () => Promise.all([qc.invalidateQueries({ queryKey: ["dd-account"] }), qc.invalidateQueries({ queryKey: ["dd-status"] })]);
   const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong");
 
   const begin = useMutation({
     mutationFn: () => start(),
-    onSuccess: (r) => { setUrl(r.url); setAddress(""); window.open(r.url, "_blank", "noopener"); },
+    onSuccess: (r) => { setUrl(r.url); setAddress(""); if (!testMode) window.open(r.url, "_blank", "noopener"); },
     onError: err,
   });
   const complete = useMutation({
@@ -75,6 +75,7 @@ export function DoorDashSignIn({ signedIn }: { signedIn: boolean }) {
         </Button>
         <Button type="button" variant="outline" onClick={() => setUrl(null)}>Cancel</Button>
       </div>
+      {testMode && <p className="text-xs font-medium text-muted-foreground">Test mode: no DoorDash page opens; paste anything to try the steps.</p>}
       <p className="text-xs text-muted-foreground">This link works for 10 minutes. Sign-ins last about 3 days; you'll need to repeat this when it runs out.</p>
     </div>
   );

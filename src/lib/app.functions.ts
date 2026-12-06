@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { weekStartOf, type Order } from "./meals";
+import { qtyPlan, weekStartOf, type Order } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, buildCart, checkoutUrl, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
+import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, buildCart, checkoutUrl, deleteCart, findItems, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -155,11 +155,12 @@ export const createOrder = createServerFn({ method: "POST" })
     });
     try {
       const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts, before.settings.storeId);
-      await patchOrder(id, (o) => Object.assign(o, { storeId: cart.storeId, storeName: cart.storeName, cartUuid: cart.cartUuid, matched: cart.matched, notes: cart.notes }));
+      const cartLines = await showCart(cart.cartUuid).catch(() => []);
+      await patchOrder(id, (o) => Object.assign(o, { storeId: cart.storeId, storeName: cart.storeName, cartUuid: cart.cartUuid, menuId: cart.menuId, cartLines, matched: cart.matched, notes: cart.notes }));
       const p = await previewOrder(cart.cartUuid);
       await applyPreview(id, p, {});
       await patchOrder(id, (o) => { o.status = "preview"; o.log.push("Preview ready"); });
-      await notify(before.settings.notifyService, "Grocery cart ready", `${cart.storeName}: ${p.total} before tip. Open Pantry & Plate to approve.`);
+      await notify(before.settings.notifyService, "Grocery cart ready", `${cart.storeName}: ${p.total} before tip. Open the Cart tab in Pantry & Plate to review and check out.`);
     } catch (e) {
       await patchOrder(id, (o) => { o.status = "failed"; o.log.push(errMsg(e)); });
     }
@@ -210,3 +211,87 @@ export const refreshOrder = createServerFn({ method: "POST" })
 export const dismissOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string() }).parse(d))
   .handler(({ data }) => updateData((d) => { d.orders = d.orders.filter((o) => o.id !== data.id || !["preview", "failed", "cancelled"].includes(o.status)); }));
+
+// ---- Cart editing (cart show / add-items / remove-item / delete / find-items) ----
+
+/** The open cart, or a clear error. Only an unsubmitted cart can change. */
+async function openCart(id: string) {
+  const o = (await readData()).orders.find((x) => x.id === id);
+  if (!o || o.status !== "preview" || !o.cartUuid || !o.storeId) throw new Error("This cart can't be changed any more.");
+  return o as Order & { cartUuid: string; storeId: string };
+}
+
+/** After any cart change: reload the lines and re-price with the same checkout choices. */
+async function syncCart(o: Order & { cartUuid: string }, notes?: string[]) {
+  // Lowering a quantity re-adds the line at the end; keep the order the user knows.
+  const pos = new Map((o.cartLines ?? []).map((l, i) => [l.itemId, i]));
+  const cartLines = (await showCart(o.cartUuid)).sort((a, b) => (pos.get(a.itemId) ?? 1e6) - (pos.get(b.itemId) ?? 1e6));
+  await patchOrder(o.id, (x) => {
+    x.cartLines = cartLines;
+    if (notes) x.notes = notes;
+  });
+  if (cartLines.length === 0) return;
+  const c = o.choices ?? {};
+  const opts: PreviewOpts = {
+    ...(c.scheduledTime ? { scheduledTime: c.scheduledTime } : {}),
+    ...(c.priority ? { priority: true } : {}),
+    ...(c.noCredits ? { noCredits: true } : {}),
+    ...(o.cardId ? { cardId: o.cardId } : {}),
+  };
+  const p = await previewOrder(o.cartUuid, opts);
+  await applyPreview(o.id, p, { ...opts, ...(c.scheduledLabel ? { scheduledLabel: c.scheduledLabel } : {}) });
+}
+
+async function needMenuId(o: Order & { cartUuid: string; storeId: string }, itemId: string): Promise<string> {
+  if (o.menuId) return o.menuId;
+  throw new Error(`This cart was made before editing was supported. Empty it and build a new one. (${itemId})`);
+}
+
+export const setCartQty = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), lineId: z.string().min(1).max(200), quantity: z.number().min(0).max(99) }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    // Read fresh quantities from DoorDash so a stale screen can't double-add.
+    const line = (await showCart(o.cartUuid)).find((l) => l.lineId === data.lineId);
+    if (!line) { await syncCart(o); return { errors: [] as string[] }; }
+    const plan = qtyPlan(line.quantity, data.quantity);
+    let errors: string[] = [];
+    if (plan.remove) await removeCartLine(o.cartUuid, line.lineId);
+    if (plan.add > 0) errors = await addToCart(o.storeId, await needMenuId(o, line.itemId), o.cartUuid, [{ itemId: line.itemId, name: line.name, quantity: plan.add }]);
+    await syncCart(o);
+    return { errors };
+  });
+
+export const removeFromCart = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), lineId: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    await removeCartLine(o.cartUuid, data.lineId);
+    await syncCart(o);
+  });
+
+export const addCartItem = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), itemId: z.string().min(1).max(200), name: z.string().max(200), quantity: z.number().min(0.01).max(99) }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    const errors = await addToCart(o.storeId, await needMenuId(o, data.itemId), o.cartUuid, [{ itemId: data.itemId, name: data.name, quantity: data.quantity }]);
+    await syncCart(o);
+    return { errors };
+  });
+
+export const searchCartStore = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), query: z.string().trim().min(2).max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    return findItems(o.storeId, data.query);
+  });
+
+/** Empties the DoorDash cart and closes it here. Nothing was bought. */
+export const emptyCart = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string() }).parse(d))
+  .handler(async ({ data }) => {
+    const o = (await readData()).orders.find((x) => x.id === data.id);
+    if (!o || !["preview", "failed"].includes(o.status)) throw new Error("This cart can't be emptied.");
+    if (o.cartUuid) await deleteCart(o.cartUuid).catch(() => undefined);
+    await updateData((d) => { d.orders = d.orders.filter((x) => x.id !== data.id); });
+  });

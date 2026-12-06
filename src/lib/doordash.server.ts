@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { access, constants, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { purchaseQuantity, type Delivery, type DeliverySlot, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
+import { purchaseQuantity, type CartLine, type Delivery, type DeliverySlot, type StoreItem, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
 
 const BIN = () => process.env["DD_CLI_PATH"] ?? "dd-cli";
 const INTENT =
@@ -128,6 +128,7 @@ export type CartResult = {
   storeId: string;
   storeName: string;
   cartUuid: string;
+  menuId: string;
   matched: MatchedItem[];
   notes: string[];
 };
@@ -184,7 +185,55 @@ export async function buildCart(items: Ingredient[], storePref: string, ownCarts
       ...(str(f["price"]) ? { price: str(f["price"]) as string } : {}),
     }));
   if (storeIdPref && storeId !== storeIdPref) notes.unshift(`DoorDash used ${storeName} because ${pref || "your chosen store"} wasn't available.`);
-  return { storeId, storeName, cartUuid, matched, notes };
+  return { storeId, storeName, cartUuid, menuId, matched, notes };
+}
+
+/** Current cart contents (`cart show`; no prices beyond per-line price). */
+export async function showCart(cartUuid: string): Promise<CartLine[]> {
+  const r = body(await dd(["cart", "show", "--cart-uuid", cartUuid]));
+  return arr(obj(r["cart"])["items"] ?? r["items"]).flatMap((e) => {
+    const lineId = str(e["id"]); const itemId = str(e["item_id"]);
+    if (!lineId || !itemId) return [];
+    const price = str(e["price"]) ?? money(e["price"]);
+    const unit = e["purchase_type"] === "PURCHASE_TYPE_MEASUREMENT" ? str(e["measurement_unit"]) : undefined;
+    return [{ lineId, itemId, name: str(e["name"]) ?? "Item", quantity: Number(e["quantity"] ?? 1), ...(price ? { price } : {}), ...(unit ? { unit } : {}) }];
+  });
+}
+
+/** Appends to the cart (quantities sum into an existing line). Returns per-item error messages. */
+export async function addToCart(storeId: string, menuId: string, cartUuid: string, items: { itemId: string; name: string; quantity: number }[]): Promise<string[]> {
+  const lines = items.map((i) => ({ item_id: i.itemId, item_name: i.name, quantity: i.quantity }));
+  const r = body(await dd(["cart", "add-items", "--store-id", storeId, "--menu-id", menuId, "--cart-uuid", cartUuid, "--items-json", JSON.stringify(lines)]));
+  const errs = arr(r["item_errors"]).map((e) => {
+    const req = arr(e["required_options"]).map((o) => str(o["name"])).filter(Boolean);
+    return `${str(e["item_name"]) ?? "An item"}: ${req.length ? `needs a choice of ${req.join(", ")} (pick it in the DoorDash app)` : str(e["error_message"]) ?? "couldn't be added"}`;
+  });
+  if (r["success"] === false && errs.length === 0) throw new DdError(str(r["message"]) ?? "DoorDash couldn't update the cart.", "tool", 7);
+  return errs;
+}
+
+export async function removeCartLine(cartUuid: string, lineId: string): Promise<void> {
+  await dd(["cart", "remove-item", "--cart-uuid", cartUuid, "--cart-item-id", lineId]);
+}
+
+export async function deleteCart(cartUuid: string): Promise<void> {
+  await dd(["cart", "delete", "--cart-uuid", cartUuid]);
+}
+
+/** Searches the cart's store (`find-items`). */
+export async function findItems(storeId: string, query: string): Promise<StoreItem[]> {
+  const r = body(await dd(["find-items", "--store-id", storeId, "--query", query]));
+  const res = r["results"];
+  const list = Array.isArray(res) ? arr(res) : Object.values(obj(res)).flatMap((v) => arr(v));
+  const seen = new Set<string>();
+  return list.flatMap((e) => {
+    const itemId = str(e["item_id"] ?? e["id"]);
+    if (!itemId || seen.has(itemId)) return [];
+    seen.add(itemId);
+    const price = str(e["price"]) ?? money(e["price"]) ?? str(e["display_price"]);
+    const image = str(e["image_url"] ?? e["img_url"] ?? e["image"]);
+    return [{ itemId, name: str(e["name"] ?? e["item_name"]) ?? "Item", ...(price ? { price } : {}), ...(image?.startsWith("https://") ? { image } : {}) }];
+  }).slice(0, 20);
 }
 
 export type Preview = {
@@ -408,6 +457,9 @@ export async function authStatus(): Promise<{ ok: boolean; expiresAt?: string; m
 // ---- test-mode fixtures, shaped like the documented responses ----
 const mockStatus = new Map<string, number>();
 const mockStart = new Map<string, number>();
+const mockCarts = new Map<string, { id: string; item_id: string; name: string; quantity: number; price: string }[]>();
+let mockLineSeq = 0;
+const mockPrice = (key: string) => `$${(1.99 + ([...key].reduce((a, c) => a + c.charCodeAt(0), 0) % 60) / 10).toFixed(2)}`;
 const mockDefaults = { card: "pmf_mock", address: "a1" };
 const MOCK_STORES = [
   { store_id: "1001", name: "Mock Fresh Market", distance_meters: 1300, delivery_time: "25-35 min" },
@@ -427,11 +479,34 @@ function mock(args: string[]): Json {
   }
   if (args[0] === "find-nearby-stores") return { success: true, stores: MOCK_STORES };
   if (cmd === "cart list") return { carts: [] };
-  if (cmd === "cart delete") return { success: true };
-  if (cmd === "cart add-items") return { success: true, cart_uuid: `mock-cart-${Date.now().toString(36)}`, item_errors: [] };
+  if (cmd === "cart delete") { mockCarts.delete(flag("--cart-uuid")); return { success: true }; }
+  if (cmd === "cart add-items") {
+    const uuid = flag("--cart-uuid") || `mock-cart-${Date.now().toString(36)}`;
+    const cart = mockCarts.get(uuid) ?? [];
+    for (const it of JSON.parse(flag("--items-json")) as { item_id: string; item_name: string; quantity: number }[]) {
+      const line = cart.find((l) => l.item_id === it.item_id);
+      if (line) line.quantity += it.quantity;
+      else cart.push({ id: `line-${++mockLineSeq}`, item_id: it.item_id, name: it.item_name, quantity: it.quantity, price: mockPrice(it.item_id) });
+    }
+    mockCarts.set(uuid, cart);
+    return { success: true, cart_uuid: uuid, cart: { items: cart }, item_errors: [] };
+  }
+  if (cmd === "cart show") return { cart: { id: flag("--cart-uuid"), items: mockCarts.get(flag("--cart-uuid")) ?? [] } };
+  if (cmd === "cart remove-item") {
+    const uuid = flag("--cart-uuid");
+    mockCarts.set(uuid, (mockCarts.get(uuid) ?? []).filter((l) => l.id !== flag("--cart-item-id")));
+    return { success: true, cart: { items: mockCarts.get(uuid) } };
+  }
+  if (args[0] === "find-items") {
+    const q = flag("--query");
+    const base = q.replace(/\b\w/g, (c) => c.toUpperCase());
+    return { success: true, results: { [q]: [`${base}`, `Organic ${base}`, `${base} Family Size`].map((name, i) => ({ item_id: `f-${q.toLowerCase().replace(/\W+/g, "-")}-${i}`, name, price: mockPrice(`f-${i}${q}`) })) } };
+  }
   if (cmd === "order preview") {
     const sched = args.includes("--scheduled-time");
     const prio = args.includes("--priority");
+    const sub = (mockCarts.get(flag("--cart-uuid")) ?? []).reduce((a, l) => a + Number(l.price.slice(1)) * l.quantity, 0);
+    const usd = (n: number) => `$${n.toFixed(2)}`;
     const day = (n: number) => { const d = new Date(Date.now() + n * 864e5); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; };
     const at = (n: number, h: number) => { const d = new Date(Date.now() + n * 864e5); d.setHours(h, 0, 0, 0); return d; };
     const win = (n: number, h: number) => {
@@ -443,23 +518,18 @@ function mock(args: string[]): Json {
       success: true,
       payment_method: sched ? {} : { display_name: "Visa ending in 4242", card_id: flag("--card-id") || "pmf_mock" },
       quote: {
-        net_total_before_tip: { display_string: prio ? "$51.16" : "$48.17" },
+        net_total_before_tip: { display_string: usd(sub + 3.99 + 3.84 + sub * 0.05 + (prio ? 2.99 : 0)) },
         line_items: [
-          { label: "Subtotal", final_money: { display_string: "$38.43" } },
+          { label: "Subtotal", final_money: { display_string: usd(sub) } },
           { label: "Delivery fee", final_money: { display_string: "$3.99" } },
           ...(prio ? [{ label: "Priority", final_money: { display_string: "$2.99" } }] : []),
           { label: "Service fee", final_money: { display_string: "$3.84" } },
-          { label: "Taxes & fees", final_money: { display_string: "$1.91" } },
+          { label: "Taxes & fees", final_money: { display_string: usd(sub * 0.05) } },
           { label: "DashPass savings", final_money: { display_string: "-$0.00" } },
         ],
         store_order_cart: {
           fulfillment_type: "DELIVERY",
-          orders: [{ order_items: [
-            { item: { name: "Boneless Chicken Breast" }, quantity: 2, unit_price_monetary_fields: { display_string: "$5.49" } },
-            { item: { name: "Jasmine Rice 2 lb" }, quantity: 1, unit_price_monetary_fields: { display_string: "$3.99" } },
-            { item: { name: "Lemons" }, quantity: 2, unit_price_monetary_fields: { display_string: "$0.79" } },
-            { item: { name: "Fresh Parsley" }, quantity: 1, unit_price_monetary_fields: { display_string: "$1.49" } },
-          ] }],
+          orders: [{ order_items: (mockCarts.get(flag("--cart-uuid")) ?? []).map((l) => ({ item: { name: l.name }, quantity: l.quantity, unit_price_monetary_fields: { display_string: l.price } })) }],
         },
         delivery_availability: {
           asap_available: true, asap_minutes_range_string: "35-50 min", is_within_delivery_region: true, scheduled_delivery_available: true,

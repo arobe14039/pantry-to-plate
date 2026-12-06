@@ -45,3 +45,4 @@ use the editor.
 - DoorDash sign-in runs in the app (export-token --start/--finish, address passed on stdin); the token is saved to DATA_DIR/dd-token.json and overrides the add-on option, and dd-cli gets HOME=DATA_DIR/dd-home for its pending sign-in.
 - Store choice: Settings picks from find-nearby-stores and saves settings.storeId; buildCart passes --store-id (name only as fallback) and notes when DoorDash used another store.
 - Weeks start on Sunday (weekStartOf) so a weekend reminder plans the coming week.
+- Cart: an Order in status "preview" is the open cart (Cart tab, /cart); /checkout holds delivery/payment/tip and approval; Orders shows only checked-out orders. Cart edits use cart show / add-items --cart-uuid / remove-item / delete / find-items; quantity changes follow qtyPlan() (add the difference, or remove then re-add) because dd-cli has no set-quantity, and every edit re-runs order preview with the saved choices.

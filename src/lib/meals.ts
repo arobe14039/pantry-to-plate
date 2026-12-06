@@ -32,6 +32,10 @@ export type OrderStatus =
   | "needs_action" // finish in DoorDash (verification, restricted items, declined)
   | "cancelled"
   | "failed"; // never reached DoorDash or the cart couldn't be built
+/** A line of the open DoorDash cart (`cart show` items[]). lineId is the cart-line id, itemId the menu item. */
+export type CartLine = { lineId: string; itemId: string; name: string; quantity: number; price?: string; unit?: string };
+/** A `find-items` search hit that can be added to the cart. */
+export type StoreItem = { itemId: string; name: string; price?: string; image?: string };
 export type MatchedItem = { requested: string; name: string; quantity: number; price?: string };
 /** A line of the priced cart (quote.store_order_cart.orders[].order_items[]). */
 export type QuotedItem = { name: string; quantity: number; unitPrice?: string };
@@ -70,6 +74,8 @@ export type Order = {
   storeName?: string;
   storeId?: string;
   cartUuid?: string;
+  menuId?: string; // needed by cart add-items
+  cartLines?: CartLine[]; // live cart contents, refreshed after every change
   matched?: MatchedItem[];
   notes?: string[]; // items DoorDash couldn't find or add
   total?: string; // before tip
@@ -268,3 +274,14 @@ export const DD_STATUS_TEXT: Record<string, string> = {
   action_required: "DoorDash needs you to verify the order",
   order_declined: "DoorDash declined the order",
 };
+
+/**
+ * How to reach a target quantity on a cart line. DoorDash has no "set quantity":
+ * add-items sums into the line, remove-item drops it (see `cart add-items --help`).
+ */
+export function qtyPlan(current: number, target: number): { remove: boolean; add: number } {
+  const t = Math.max(0, Math.round(target * 100) / 100);
+  if (t === current) return { remove: false, add: 0 };
+  if (t > current) return { remove: false, add: Math.round((t - current) * 100) / 100 };
+  return { remove: true, add: t };
+}

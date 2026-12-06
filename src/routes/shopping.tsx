@@ -82,7 +82,7 @@ function ShoppingPage() {
             size="lg"
             className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
             disabled={count === 0 || order.isPending}
-            onClick={() => order.mutate({ lines }, { onSuccess: () => navigate({ to: "/orders" }) })}
+            onClick={() => order.mutate({ lines }, { onSuccess: () => navigate({ to: "/cart" }) })}
           >
             {order.isPending ? "Building your DoorDash cart…" : `Build DoorDash cart (${count} items)`}
           </Button>

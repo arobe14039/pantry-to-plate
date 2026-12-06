@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildShoppingList, filterRecipes, reminderDue, DEFAULT_SETTINGS, type Recipe } from "@/lib/meals";
+import { buildShoppingList, filterRecipes, qtyPlan, reminderDue, DEFAULT_SETTINGS, type Recipe } from "@/lib/meals";
 
 const rec = (id: string, ings: [string, number, string][], tags: string[] = []): Recipe => ({
   id, name: id, tags, minutes: 10, servings: 2,
@@ -73,5 +73,20 @@ describe("trackStep", () => {
     expect(trackStep("picked_up")).toBe(3);
     expect(trackStep("dasher_nearby")).toBe(3);
     expect(trackStep("completed")).toBe(4);
+  });
+});
+
+describe("cart quantity", () => {
+  it("adds only the difference when going up (add-items sums)", () => {
+    expect(qtyPlan(1, 3)).toEqual({ remove: false, add: 2 });
+  });
+  it("removes the line and re-adds the target when going down", () => {
+    expect(qtyPlan(4, 2)).toEqual({ remove: true, add: 2 });
+  });
+  it("removes the line entirely at zero", () => {
+    expect(qtyPlan(2, 0)).toEqual({ remove: true, add: 0 });
+  });
+  it("does nothing when unchanged", () => {
+    expect(qtyPlan(2, 2)).toEqual({ remove: false, add: 0 });
   });
 });

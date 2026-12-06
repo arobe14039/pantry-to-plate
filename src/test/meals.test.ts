@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildShoppingList, filterRecipes, qtyPlan, reminderDue, DEFAULT_SETTINGS, type Recipe } from "@/lib/meals";
+import { buildShoppingList, filterRecipes, qtyPlan, recipeCost, reminderDue, DEFAULT_SETTINGS, type Recipe } from "@/lib/meals";
 
 const rec = (id: string, ings: [string, number, string][], tags: string[] = []): Recipe => ({
-  id, name: id, tags, minutes: 10, servings: 2,
+  id, name: id, meal: "dinner", methods: [], tags, minutes: 10, servings: 2,
   ingredients: ings.map(([name, qty, unit]) => ({ name, qty, unit })),
 });
 
@@ -88,5 +88,27 @@ describe("cart quantity", () => {
   });
   it("does nothing when unchanged", () => {
     expect(qtyPlan(2, 2)).toEqual({ remove: false, add: 0 });
+  });
+});
+
+describe("recipe cost", () => {
+  const prices = {
+    rice: { itemId: "1", name: "Rice", cents: 300 },
+    lemon: { itemId: "2", name: "Lemon", cents: 100, originalCents: 150 },
+  };
+  it("prices what the pantry lacks and totals sale savings", () => {
+    const r = rec("a", [["rice", 1, "cup"], ["lemon", 2, "each"], ["onion", 1, "each"]]);
+    const c = recipeCost(r, prices, [], 2);
+    expect(c.cents).toBe(300 + 200); // rice: one package; lemons: 2 × $1
+    expect(c.saleCents).toBe(100); // 2 lemons × 50¢ off
+    expect(c.missing).toBe(1); // onion has no price yet
+  });
+  it("costs nothing for what the pantry covers", () => {
+    const r = rec("a", [["rice", 1, "cup"]]);
+    expect(recipeCost(r, prices, [{ id: "p", name: "rice", qty: 5, unit: "cup" }], 2).cents).toBe(0);
+  });
+  it("skips staples like salt", () => {
+    const r: Recipe = { ...rec("a", []), ingredients: [{ name: "salt", qty: 1, unit: "tsp", staple: true }] };
+    expect(buildShoppingList([r], [], 2)).toEqual([]);
   });
 });

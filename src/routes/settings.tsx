@@ -57,8 +57,12 @@ function SettingsPage() {
           <Input id="servings" type="number" min={1} max={20} value={s.householdServings} onChange={(e) => setS({ ...s, householdServings: Number(e.target.value) || 1 })} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="meals">Meals per week</Label>
-          <Input id="meals" type="number" min={1} max={14} value={s.mealsPerWeek} onChange={(e) => setS({ ...s, mealsPerWeek: Number(e.target.value) || 1 })} />
+          <Label htmlFor="meals">Dinners per week</Label>
+          <Input id="meals" type="number" min={0} max={14} value={s.mealsPerWeek} onChange={(e) => setS({ ...s, mealsPerWeek: Math.max(0, Number(e.target.value) || 0) })} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="lunches">Lunches per week</Label>
+          <Input id="lunches" type="number" min={0} max={14} value={s.lunchesPerWeek} onChange={(e) => setS({ ...s, lunchesPerWeek: Math.max(0, Number(e.target.value) || 0) })} />
         </div>
         <div className="space-y-1.5 sm:col-span-2">
           <Label>Diet</Label>

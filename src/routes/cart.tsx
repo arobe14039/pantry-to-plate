@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, MapPin, Minus, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { Loader2, MapPin, Minus, Plus, Search, ShoppingCart, Ticket, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/hooks/use-action";
-import { addCartItem, emptyCart, removeFromCart, searchCartStore, setCartQty } from "@/lib/app.functions";
+import { addCartItem, applyCartPromo, emptyCart, getPromos, removeCartPromo, removeFromCart, searchCartStore, setCartQty } from "@/lib/app.functions";
 import { fmtQty, type CartLine, type Order, type StoreItem } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 
@@ -114,6 +114,8 @@ function OpenCart({ order: o }: { order: Order }) {
 
       <AddItems order={o} disabled={busy} />
 
+      <Coupons order={o} disabled={busy || lines.length === 0} />
+
       <section className="space-y-2 rounded-2xl border bg-card p-4">
         <h2 className="font-display text-lg font-semibold">Order summary</h2>
         {o.breakdown && o.breakdown.length > 0 ? (
@@ -193,6 +195,42 @@ function AddItems({ order: o, disabled }: { order: Order; disabled: boolean }) {
           </ul>
         )
       )}
+    </section>
+  );
+}
+
+function Coupons({ order: o, disabled }: { order: Order; disabled: boolean }) {
+  const promos = useQuery({ queryKey: ["promos", o.storeId ?? ""], queryFn: () => getPromos() });
+  const apply = useAction(applyCartPromo);
+  const remove = useAction(removeCartPromo);
+  const [code, setCode] = useState("");
+  const applied = new Set((o.appliedPromos ?? []).map((p) => p.code));
+  const busy = disabled || apply.isPending || remove.isPending;
+  const onApplied = (r: { discountCents: number }) => toast.success(r.discountCents ? `Coupon applied: ${usd(r.discountCents)} off` : "Coupon applied");
+  return (
+    <section className="space-y-2 rounded-2xl border bg-card p-4" aria-label="Coupons">
+      <h2 className="flex items-center gap-1.5 font-semibold"><Ticket className="size-4 text-accent" /> Coupons</h2>
+      {(o.appliedPromos ?? []).map((p) => (
+        <p key={p.code} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm">
+          <span className="min-w-0">Applied: <strong>{p.title ?? p.code}</strong></span>
+          <Button size="sm" variant="ghost" aria-label={`Remove coupon ${p.code}`} disabled={busy} onClick={() => remove.mutate({ id: o.id, code: p.code })}><X /></Button>
+        </p>
+      ))}
+      {promos.isLoading && <p className="text-xs text-muted-foreground">Checking DoorDash for coupons…</p>}
+      {promos.data?.promos.filter((p) => !applied.has(p.code)).map((p) => (
+        <div key={p.code} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-dashed border-accent p-3 text-sm">
+          <div className="min-w-0">
+            <p className="font-medium">{p.title ?? p.code}</p>
+            {p.description && <p className="text-xs text-muted-foreground">{p.description}</p>}
+          </div>
+          <Button size="sm" disabled={busy} onClick={() => apply.mutate({ id: o.id, promo: p }, { onSuccess: onApplied })}>Apply</Button>
+        </div>
+      ))}
+      {promos.data && promos.data.promos.length === 0 && <p className="text-xs text-muted-foreground">No store coupons for this cart right now.</p>}
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) apply.mutate({ id: o.id, promo: { code: code.trim() } }, { onSuccess: (r) => { onApplied(r); setCode(""); } }); }}>
+        <Input aria-label="Promo code" placeholder="Have a promo code?" value={code} onChange={(e) => setCode(e.target.value)} />
+        <Button type="submit" variant="outline" disabled={busy || !code.trim()}>Apply</Button>
+      </form>
     </section>
   );
 }

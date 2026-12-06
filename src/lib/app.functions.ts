@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { qtyPlan, weekStartOf, type Order } from "./meals";
+import { norm, qtyPlan, weekStartOf, type Order, type Promo } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, buildCart, checkoutUrl, deleteCart, findItems, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
+import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, applyPromo, buildCart, listPromos, priceIngredients, removePromo, checkoutUrl, deleteCart, findItems, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -13,7 +13,8 @@ export const getState = createServerFn({ method: "GET" }).handler(async () => {
     settings: d.settings,
     pantry: d.pantry,
     orders: [...d.orders].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30),
-    recipes: allRecipes(d),
+    recipes: allRecipes(d).map(({ steps: _s, ...r }) => r), // steps load per recipe
+    prices: d.prices ?? { status: "idle" as const, items: {} },
     week,
     selected: d.weeks[week]?.selected ?? [],
     mock: await isMock(),
@@ -56,7 +57,8 @@ export const saveSettings = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
       householdServings: z.number().int().min(1).max(20),
-      mealsPerWeek: z.number().int().min(1).max(14),
+      mealsPerWeek: z.number().int().min(0).max(14),
+      lunchesPerWeek: z.number().int().min(0).max(14),
       diet: z.array(z.string()),
       dislikes: z.array(z.string().max(40)),
       reminderDay: z.number().int().min(0).max(6),
@@ -154,7 +156,7 @@ export const createOrder = createServerFn({ method: "POST" })
       d.orders.push(order);
     });
     try {
-      const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts, before.settings.storeId);
+      const cart = await buildCart(data.lines.filter((l) => l.include), before.settings.storeQuery, ownCarts, before.settings.storeId, before.prices?.items ?? {}, before.prices?.storeId);
       const cartLines = await showCart(cart.cartUuid).catch(() => []);
       await patchOrder(id, (o) => Object.assign(o, { storeId: cart.storeId, storeName: cart.storeName, cartUuid: cart.cartUuid, menuId: cart.menuId, cartLines, matched: cart.matched, notes: cart.notes }));
       const p = await previewOrder(cart.cartUuid);
@@ -294,4 +296,68 @@ export const emptyCart = createServerFn({ method: "POST" })
     if (!o || !["preview", "failed"].includes(o.status)) throw new Error("This cart can't be emptied.");
     if (o.cartUuid) await deleteCart(o.cartUuid).catch(() => undefined);
     await updateData((d) => { d.orders = d.orders.filter((x) => x.id !== data.id); });
+  });
+
+// ---- Recipes, price check and promos ----
+
+export const getRecipe = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const r = allRecipes(await readData()).find((x) => x.id === data.id);
+    if (!r) throw new Error("Recipe not found");
+    return r;
+  });
+
+/** Starts a background price check of every recipe ingredient at the chosen store. Buys nothing. */
+export const startPriceCheck = createServerFn({ method: "POST" }).handler(async () => {
+  const started = await updateData((d) => {
+    if (d.prices?.status === "running" && d.prices.checkedAt && Date.now() - Date.parse(d.prices.checkedAt) < 15 * 60_000) return false;
+    d.prices = { ...(d.prices ?? { items: {} }), status: "running", progress: "Starting price check", checkedAt: new Date().toISOString() };
+    delete d.prices.error;
+    return true;
+  });
+  if (!started) return;
+  const d = await readData();
+  const names = [...new Map(allRecipes(d).flatMap((r) => r.ingredients).filter((i) => !i.staple).map((i) => [norm(i.name), i.name])).values()];
+  void (async () => {
+    try {
+      const res = await priceIngredients(names, d.settings.storeId, d.settings.storeQuery, (msg) => updateData((x) => { if (x.prices) x.prices.progress = msg; }));
+      await updateData((x) => { x.prices = { status: "idle", storeId: res.storeId, storeName: res.storeName, checkedAt: new Date().toISOString(), items: res.items }; });
+    } catch (e) {
+      await updateData((x) => { x.prices = { ...(x.prices ?? { items: {} }), status: "error", error: errMsg(e) }; delete x.prices.progress; });
+    }
+  })();
+});
+
+export const getPromos = createServerFn({ method: "GET" }).handler(async () => {
+  const d = await readData();
+  const cart = d.orders.find((o) => o.status === "preview");
+  const storeId = cart?.storeId ?? d.prices?.storeId ?? d.settings.storeId;
+  if (!storeId) return { promos: [] as Promo[], storeName: undefined as string | undefined };
+  const promos = await listPromos(storeId).catch(() => []);
+  return { promos, storeName: cart?.storeName ?? d.prices?.storeName ?? d.settings.storeQuery };
+});
+
+const promoSchema = z.object({ code: z.string().trim().min(1).max(60), campaignId: z.string().max(80).optional(), adGroupId: z.string().max(80).optional(), adId: z.string().max(80).optional(), title: z.string().max(200).optional(), description: z.string().max(500).optional() });
+
+export const applyCartPromo = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), promo: promoSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    const p: Promo = Object.fromEntries(Object.entries(data.promo).filter(([, v]) => v !== undefined)) as Promo;
+    const off = await applyPromo(o.cartUuid, p);
+    await patchOrder(o.id, (x) => { x.appliedPromos = [...(x.appliedPromos ?? []).filter((y) => y.code !== p.code), p]; });
+    await syncCart(o);
+    return { discountCents: off };
+  });
+
+export const removeCartPromo = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string(), code: z.string().max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const o = await openCart(data.id);
+    const p = o.appliedPromos?.find((y) => y.code === data.code);
+    if (!p) return;
+    await removePromo(o.cartUuid, p);
+    await patchOrder(o.id, (x) => { x.appliedPromos = (x.appliedPromos ?? []).filter((y) => y.code !== data.code); });
+    await syncCart(o);
   });

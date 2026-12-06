@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { access, constants, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { purchaseQuantity, type CartLine, type Delivery, type DeliverySlot, type StoreItem, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
+import { norm, purchaseQuantity, toCents, type CartLine, type PriceInfo, type Promo, type Delivery, type DeliverySlot, type StoreItem, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
 
 const BIN = () => process.env["DD_CLI_PATH"] ?? "dd-cli";
 const INTENT =
@@ -134,7 +134,7 @@ export type CartResult = {
 };
 
 /** Resolves the list at a grocery store and puts it in a fresh DoorDash cart. */
-export async function buildCart(items: Ingredient[], storePref: string, ownCarts: string[], storeIdPref = ""): Promise<CartResult> {
+export async function buildCart(items: Ingredient[], storePref: string, ownCarts: string[], storeIdPref = "", cheaper: Record<string, PriceInfo> = {}, cheaperStore?: string): Promise<CartResult> {
   const wanted = items.map((i) => ({ name: i.name, quantity: purchaseQuantity(i.qty, i.unit) }));
   const args = ["build-grocery-list", "--items-json", JSON.stringify(wanted)];
   const pref = storePref.trim();
@@ -164,12 +164,23 @@ export async function buildCart(items: Ingredient[], storePref: string, ownCarts
     else throw new DdError(`You already have an open DoorDash cart at ${storeName}. Check out or delete it in the DoorDash app, then try again.`, "tool", 7);
   }
 
-  const lines = found.map((f) => ({ item_id: str(f["id"]) ?? "", item_name: str(f["name"]) ?? "", quantity: Number(f["quantity"] ?? 1) }));
+  // Cost saver: when the price check found a cheaper product at this store, buy that instead.
+  const swaps: string[] = [];
+  const lines = found.map((f, i) => {
+    const alt = cheaperStore === storeId ? cheaper[norm(wanted[i]?.name ?? "")] : undefined;
+    const price = toCents(f["price"]);
+    if (alt?.swappedFrom && price !== undefined && alt.cents < price && alt.itemId !== str(f["id"])) {
+      swaps.push(`${alt.name} instead of ${str(f["name"])} (saves ${((price - alt.cents) / 100).toFixed(2)} each)`);
+      f = { ...f, id: alt.itemId, name: alt.name, price: `$${(alt.cents / 100).toFixed(2)}` };
+      found[i] = f;
+    }
+    return { item_id: str(f["id"]) ?? "", item_name: str(f["name"]) ?? "", quantity: Number(f["quantity"] ?? 1) };
+  });
   const added = body(await dd(["cart", "add-items", "--store-id", storeId, "--menu-id", menuId, "--items-json", JSON.stringify(lines)]));
   const cartUuid = str(added["cart_uuid"]);
   if (!cartUuid) throw new DdError(str(added["message"]) ?? "DoorDash couldn't create the cart.", "tool", 7);
 
-  const notes: string[] = [];
+  const notes: string[] = swaps.map((x) => `Cheaper pick: ${x}`);
   const msg = str(list["message"]);
   if (msg) notes.push(msg);
   for (const e of arr(added["item_errors"])) notes.push(`${str(e["item_name"]) ?? "An item"}: ${str(e["error_message"]) ?? "couldn't be added"}`);
@@ -183,6 +194,7 @@ export async function buildCart(items: Ingredient[], storePref: string, ownCarts
       name: str(f["name"]) ?? "",
       quantity: Number(f["quantity"] ?? 1),
       ...(str(f["price"]) ? { price: str(f["price"]) as string } : {}),
+      ...(str(f["original_price"]) && str(f["original_price"]) !== str(f["price"]) ? { originalPrice: str(f["original_price"]) as string } : {}),
     }));
   if (storeIdPref && storeId !== storeIdPref) notes.unshift(`DoorDash used ${storeName} because ${pref || "your chosen store"} wasn't available.`);
   return { storeId, storeName, cartUuid, menuId, matched, notes };
@@ -234,6 +246,94 @@ export async function findItems(storeId: string, query: string): Promise<StoreIt
     const image = str(e["image_url"] ?? e["img_url"] ?? e["image"]);
     return [{ itemId, name: str(e["name"] ?? e["item_name"]) ?? "Item", ...(price ? { price } : {}), ...(image?.startsWith("https://") ? { image } : {}) }];
   }).slice(0, 20);
+}
+
+// ---- Price check: what each ingredient costs at the store this week ----
+
+export type PriceCheck = { storeId: string; storeName: string; items: Record<string, PriceInfo> };
+
+/**
+ * Prices ingredient names with build-grocery-list (DoorDash's pick, with sale prices),
+ * then find-items for a cheaper product of the same kind. Runs in batches.
+ */
+export async function priceIngredients(names: string[], storeIdPref: string, storePref: string, onProgress: (msg: string) => Promise<void>): Promise<PriceCheck> {
+  const items: Record<string, PriceInfo> = {};
+  let storeId = storeIdPref, storeName = "";
+  const BATCH = 25;
+  for (let i = 0; i < names.length; i += BATCH) {
+    const chunk = names.slice(i, i + BATCH);
+    await onProgress(`Checking prices ${Math.min(i + BATCH, names.length)} of ${names.length}`);
+    const args = ["build-grocery-list", "--items-json", JSON.stringify(chunk.map((name) => ({ name, quantity: 1 })))];
+    if (storeId) args.push("--store-id", storeId);
+    else if (storePref.trim() && storePref.trim().toLowerCase() !== "grocery") args.push("--desired-mx-name", storePref.trim());
+    const r = body(await dd(args));
+    const found = arr(r["items"]);
+    storeName ||= str(r["store_name"]) ?? "";
+    storeId ||= str(found[0]?.["store_id"]) ?? "";
+    found.forEach((f, j) => {
+      const key = norm(chunk[j] ?? "");
+      const cents = toCents(f["price"]); const id = str(f["id"]);
+      if (!key || cents === undefined || !id) return;
+      const orig = toCents(f["original_price"]);
+      const text = str(f["discount_text"]) ?? str(f["discount"]);
+      items[key] = { itemId: id, name: str(f["name"]) ?? chunk[j] ?? "", cents, ...(orig && orig > cents ? { originalCents: orig } : {}), ...(text ? { discountText: text } : {}) };
+    });
+  }
+  if (!storeId) return { storeId, storeName, items };
+  // Cheaper alternatives: one find-items call resolves many queries.
+  const keys = Object.keys(items);
+  for (let i = 0; i < keys.length; i += BATCH) {
+    const chunk = keys.slice(i, i + BATCH);
+    await onProgress(`Looking for cheaper picks ${Math.min(i + BATCH, keys.length)} of ${keys.length}`);
+    let r: Json;
+    try { r = body(await dd(["find-items", "--store-id", storeId, ...chunk.flatMap((k) => ["--query", k])])); } catch { continue; }
+    const res = obj(r["results"]);
+    for (const k of chunk) {
+      const cur = items[k]!;
+      const word = k.split(" ").pop() ?? k;
+      const options = arr(res[k] ?? res[Object.keys(res).find((q) => norm(q) === k) ?? ""]).slice(0, 6).flatMap((e) => {
+        const id = str(e["item_id"] ?? e["id"]); const cents = toCents(e["price"]) ?? toCents(str(obj(e["price"])["display_string"]));
+        const name = str(e["name"] ?? e["item_name"]) ?? "";
+        return id && cents !== undefined && norm(name).includes(word) ? [{ id, cents, name, orig: toCents(e["original_price"]) }] : [];
+      });
+      const best = options.sort((a, b) => a.cents - b.cents)[0];
+      if (best && best.cents < cur.cents && best.id !== cur.itemId) {
+        items[k] = { itemId: best.id, name: best.name, cents: best.cents, swappedFrom: cur.name, ...(best.orig && best.orig > best.cents ? { originalCents: best.orig } : {}) };
+      }
+    }
+  }
+  return { storeId, storeName, items };
+}
+
+// ---- Promotions (promo list / apply / remove) ----
+
+export async function listPromos(storeId: string): Promise<Promo[]> {
+  const r = body(await dd(["promo", "list", "--store-id", storeId]));
+  return arr(r["promotions"]).flatMap((p) => {
+    const code = str(p["code"]);
+    if (!code) return [];
+    const o: Promo = { code };
+    const set = (k: keyof Promo, v: unknown) => { const x = str(v); if (x) o[k] = x; };
+    set("campaignId", p["campaign_id"]); set("adGroupId", p["ad_group_id"]); set("adId", p["ad_id"]);
+    set("title", p["title"]); set("description", p["description"]);
+    return [o];
+  });
+}
+
+const promoFlags = (p: Promo) => ["--promo-code", p.code, ...(p.campaignId ? ["--campaign-id", p.campaignId] : []), ...(p.adGroupId ? ["--ad-group-id", p.adGroupId] : []), ...(p.adId ? ["--ad-id", p.adId] : [])];
+
+/** Applies a promo. Returns the discount in cents, or throws DoorDash's reason. */
+export async function applyPromo(cartUuid: string, p: Promo): Promise<number> {
+  const r = body(await dd(["promo", "apply", "--cart-uuid", cartUuid, ...promoFlags(p)]));
+  if (r["success"] === false) {
+    const sub = typeof r["subtotal_cents"] === "number" ? ` (cart subtotal $${((r["subtotal_cents"] as number) / 100).toFixed(2)}; check the promo's minimum)` : "";
+    throw new DdError(`${str(r["message"]) ?? "DoorDash didn't accept this promo."}${sub}`, "tool", 7);
+  }
+  return typeof r["discount_cents"] === "number" ? (r["discount_cents"] as number) : 0;
+}
+
+export async function removePromo(cartUuid: string, p: Promo): Promise<void> {
+  await dd(["promo", "remove", "--cart-uuid", cartUuid, ...promoFlags(p)]);
 }
 
 export type Preview = {
@@ -459,6 +559,7 @@ const mockStatus = new Map<string, number>();
 const mockStart = new Map<string, number>();
 const mockCarts = new Map<string, { id: string; item_id: string; name: string; quantity: number; price: string }[]>();
 let mockLineSeq = 0;
+const mockPromos = new Set<string>();
 const mockPrice = (key: string) => `$${(1.99 + ([...key].reduce((a, c) => a + c.charCodeAt(0), 0) % 60) / 10).toFixed(2)}`;
 const mockDefaults = { card: "pmf_mock", address: "a1" };
 const MOCK_STORES = [
@@ -474,7 +575,11 @@ function mock(args: string[]): Json {
     const mockStore = MOCK_STORES.find((s) => args.includes("--store-id") && s.store_id === flag("--store-id")) ?? MOCK_STORES[0]!;
     return {
       store_name: mockStore.name, menu_id: "m-1", message: null, available_stores: MOCK_STORES,
-      items: items.map((it, i) => ({ id: `it-${i}`, name: it.name.replace(/\b\w/g, (c) => c.toUpperCase()), quantity: it.quantity, price: `$${(2.49 + i * 0.5).toFixed(2)}`, store_id: mockStore.store_id })),
+      items: items.map((it) => {
+        const id = `it-${it.name.toLowerCase().replace(/\W+/g, "-")}`;
+        const price = mockPrice(id); const sale = id.length % 4 === 0;
+        return { id, name: it.name.replace(/\b\w/g, (c) => c.toUpperCase()), quantity: it.quantity, price, store_id: mockStore.store_id, ...(sale ? { original_price: `$${(Number(price.slice(1)) + 1).toFixed(2)}`, discount_text: "$1.00 off" } : {}) };
+      }),
     };
   }
   if (args[0] === "find-nearby-stores") return { success: true, stores: MOCK_STORES };
@@ -498,6 +603,8 @@ function mock(args: string[]): Json {
     return { success: true, cart: { items: mockCarts.get(uuid) } };
   }
   if (args[0] === "find-items") {
+    const qs = args.flatMap((a, i) => (a === "--query" ? [args[i + 1] ?? ""] : []));
+    if (qs.length > 1) return { success: true, results: Object.fromEntries(qs.map((q) => [q, [{ item_id: `sb-${q.replace(/\W+/g, "-")}`, name: `Store Brand ${q}`, price: q.length % 3 === 0 ? "$0.99" : "$9.99" }]])) };
     const q = flag("--query");
     const base = q.replace(/\b\w/g, (c) => c.toUpperCase());
     return { success: true, results: { [q]: [`${base}`, `Organic ${base}`, `${base} Family Size`].map((name, i) => ({ item_id: `f-${q.toLowerCase().replace(/\W+/g, "-")}-${i}`, name, price: mockPrice(`f-${i}${q}`) })) } };
@@ -507,6 +614,7 @@ function mock(args: string[]): Json {
     const prio = args.includes("--priority");
     const sub = (mockCarts.get(flag("--cart-uuid")) ?? []).reduce((a, l) => a + Number(l.price.slice(1)) * l.quantity, 0);
     const usd = (n: number) => `$${n.toFixed(2)}`;
+    const promoOff = mockPromos.has(flag("--cart-uuid")) ? 5 : 0;
     const day = (n: number) => { const d = new Date(Date.now() + n * 864e5); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; };
     const at = (n: number, h: number) => { const d = new Date(Date.now() + n * 864e5); d.setHours(h, 0, 0, 0); return d; };
     const win = (n: number, h: number) => {
@@ -518,7 +626,7 @@ function mock(args: string[]): Json {
       success: true,
       payment_method: sched ? {} : { display_name: "Visa ending in 4242", card_id: flag("--card-id") || "pmf_mock" },
       quote: {
-        net_total_before_tip: { display_string: usd(sub + 3.99 + 3.84 + sub * 0.05 + (prio ? 2.99 : 0)) },
+        net_total_before_tip: { display_string: usd(sub + 3.99 + 3.84 + sub * 0.05 + (prio ? 2.99 : 0) - promoOff) },
         line_items: [
           { label: "Subtotal", final_money: { display_string: usd(sub) } },
           { label: "Delivery fee", final_money: { display_string: "$3.99" } },
@@ -526,6 +634,7 @@ function mock(args: string[]): Json {
           { label: "Service fee", final_money: { display_string: "$3.84" } },
           { label: "Taxes & fees", final_money: { display_string: usd(sub * 0.05) } },
           { label: "DashPass savings", final_money: { display_string: "-$0.00" } },
+          ...(promoOff ? [{ label: "Promo FRESH5", final_money: { display_string: "-$5.00" } }] : []),
         ],
         store_order_cart: {
           fulfillment_type: "DELIVERY",
@@ -546,6 +655,11 @@ function mock(args: string[]): Json {
       },
     };
   }
+  if (cmd === "promo list") return { promotions: [{ code: "FRESH5", campaign_id: "c1", ad_group_id: "g1", ad_id: "a1", title: "$5 off $35+", description: "Save $5 on grocery orders of $35 or more (test mode)" }] };
+  if (cmd === "promo apply") mockPromos.add(flag("--cart-uuid"));
+  if (cmd === "promo remove") mockPromos.delete(flag("--cart-uuid"));
+  if (cmd === "promo apply") return { success: true, discount_cents: 500, applied_promotions: [{ code: flag("--promo-code") }] };
+  if (cmd === "promo remove") return { success: true, discount_cents: 0, applied_promotions: [] };
   if (cmd === "order submit") return { order_uuid: `mock-order-${Date.now().toString(36)}` };
   if (cmd === "order status") {
     const id = flag("--order-uuid");

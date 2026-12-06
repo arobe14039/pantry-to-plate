@@ -206,9 +206,12 @@ export async function showCart(cartUuid: string): Promise<CartLine[]> {
   return arr(obj(r["cart"])["items"] ?? r["items"]).flatMap((e) => {
     const lineId = str(e["id"]); const itemId = str(e["item_id"]);
     if (!lineId || !itemId) return [];
-    const price = str(e["price"]) ?? money(e["price"]);
+    // Sale price first, then the regular price; the higher "was" price is kept for the strikethrough.
+    const price = priceOf(e, "discounted_price", "sale_price", "promo_price", "display_price", "price", "unit_price_monetary_fields", "price_monetary_fields");
+    const orig = priceOf(e, "original_price", "strikethrough_price", "strikethrough_price_monetary_fields", "base_price", "regular_price");
+    const originalPrice = orig && price && toCents(orig)! > toCents(price)! ? orig : undefined;
     const unit = e["purchase_type"] === "PURCHASE_TYPE_MEASUREMENT" ? str(e["measurement_unit"]) : undefined;
-    return [{ lineId, itemId, name: str(e["name"]) ?? "Item", quantity: Number(e["quantity"] ?? 1), ...(price ? { price } : {}), ...(unit ? { unit } : {}) }];
+    return [{ lineId, itemId, name: str(e["name"]) ?? "Item", quantity: Number(e["quantity"] ?? 1), ...(price ? { price } : {}), ...(originalPrice ? { originalPrice } : {}), ...(unit ? { unit } : {}) }];
   });
 }
 
@@ -264,7 +267,7 @@ function parseItem(e: Json): StoreItem | undefined {
   const image = https(e["image_url"] ?? e["img_url"] ?? e["image"] ?? e["photo_url"] ?? arr(e["images"])[0]);
   const stock = e["in_stock"] ?? e["is_available"] ?? e["available"];
   const raw: Record<string, string | boolean | undefined> = {
-    price, originalPrice: original && original !== price ? original : undefined,
+    price, originalPrice: original && (!price || (toCents(original) ?? 0) > (toCents(price) ?? 0)) ? original : undefined,
     discount: pick(e, "discount_text", "promo_text", "badge_text"),
     brand: pick(e, "brand", "brand_name"),
     size: pick(e, "size", "display_size", "unit_size", "package_size", "display_unit"),

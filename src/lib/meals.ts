@@ -63,7 +63,7 @@ export type OrderStatus =
   | "cancelled"
   | "failed"; // never reached DoorDash or the cart couldn't be built
 /** A line of the open DoorDash cart (`cart show` items[]). lineId is the cart-line id, itemId the menu item. */
-export type CartLine = { lineId: string; itemId: string; name: string; quantity: number; price?: string; unit?: string };
+export type CartLine = { lineId: string; itemId: string; name: string; quantity: number; price?: string; originalPrice?: string; unit?: string };
 /** A `find-items` search hit that can be added to the cart. */
 /** A store product as find-items / item-details describe it; every field but id and name is optional. */
 export type StoreItem = {

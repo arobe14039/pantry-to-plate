@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MapPin, Minus, Plus, Search, ShoppingCart, Ticket, Trash2, X } from "lucide-react";
 import { Fragment, useState } from "react";
@@ -85,9 +85,16 @@ function OpenCart({ order: o }: { order: Order }) {
   const busy = qty.isPending || remove.isPending || empty.isPending;
   const [touched, setTouched] = useState<string>();
   const pendingLine = qty.isPending || remove.isPending ? touched : undefined;
-  const lines = o.cartLines ?? [];
+  const raw = o.cartLines ?? [];
+  // The cart sometimes lists the regular price; the item's details (cached from search) carry the sale price.
+  const details = useQueries({ queries: raw.map((l) => ({
+    queryKey: ["item", l.itemId], staleTime: 30 * 60_000,
+    queryFn: () => getItemDetails({ data: { id: o.id, itemId: l.itemId } }),
+  })) });
+  const lines = raw.map((l, i) => withSale(l, details[i]?.data));
   const count = lines.reduce((a, l) => a + (l.unit ? 1 : l.quantity), 0);
   const subtotal = lines.reduce((a, l) => a + (cents(l.price) ?? 0) * l.quantity, 0);
+  const savings = lines.reduce((a, l) => a + Math.max(0, (cents(l.originalPrice) ?? 0) - (cents(l.price) ?? 0)) * l.quantity, 0);
 
   return (
     <div className="space-y-5">
@@ -129,6 +136,7 @@ function OpenCart({ order: o }: { order: Order }) {
         ) : (
           <p className="flex justify-between text-sm text-muted-foreground"><span>Items</span><span>{usd(subtotal)}</span></p>
         )}
+        {savings > 0 && <p className="flex justify-between text-sm font-medium text-primary"><span>Sale savings</span><span>−{usd(savings)}</span></p>}
         <p className="flex items-baseline justify-between gap-2 border-t pt-2">
           <span className="text-sm">Total before tip</span>
           <span className="font-display text-2xl font-bold" data-testid="cart-total">{busy ? <Loader2 className="inline size-5 animate-spin" /> : lines.length ? o.total : "$0.00"}</span>
@@ -153,9 +161,16 @@ function CartRow({ line: l, disabled, pending, onQty, onRemove }: { line: CartLi
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-4 py-3">
       <div className="min-w-0">
         <p className="font-medium">{l.name}</p>
-        {l.price && <p className="text-xs text-muted-foreground">{l.price}{l.unit ? ` / ${l.unit}` : " each"}</p>}
+        {l.price && <p className="text-xs text-muted-foreground">
+          {l.originalPrice && <span className="mr-1 line-through">{l.originalPrice}</span>}
+          <span className={l.originalPrice ? "font-medium text-primary" : ""}>{l.price}</span>{l.unit ? ` / ${l.unit}` : " each"}
+          {l.originalPrice && <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-foreground">Sale</span>}
+        </p>}
       </div>
-      <p className="shrink-0 text-right font-medium tabular-nums">{each !== undefined ? usd(Math.round(each * l.quantity)) : ""}</p>
+      <div className="shrink-0 text-right tabular-nums">
+        <p className="font-medium">{each !== undefined ? usd(Math.round(each * l.quantity)) : ""}</p>
+        {l.originalPrice && cents(l.originalPrice) !== undefined && <p className="text-xs text-muted-foreground line-through">{usd(Math.round(cents(l.originalPrice)! * l.quantity))}</p>}
+      </div>
       <div className="flex items-center gap-1" role="group" aria-label={`Quantity of ${l.name}`}>
         <Button size="icon" variant="outline" className="size-8" aria-label={`Decrease ${l.name}`} disabled={disabled || l.quantity <= step} onClick={() => onQty(l.quantity - step)}><Minus /></Button>
         <span className="w-12 text-center text-sm tabular-nums" aria-live="polite">{pending ? <Loader2 className="mx-auto size-4 animate-spin" /> : `${fmtQty(l.quantity)}${l.unit ? ` ${l.unit}` : ""}`}</span>
@@ -200,4 +215,13 @@ function Coupons({ order: o, disabled }: { order: Order; disabled: boolean }) {
       </form>
     </section>
   );
+}
+
+/** Uses the item's sale price when its details show one lower than the cart's price. */
+function withSale(l: CartLine, d: ItemDetails | undefined): CartLine {
+  if (!d?.price) return l;
+  const cur = cents(l.price); const sale = cents(d.price);
+  if (sale === undefined || (cur !== undefined && sale >= cur)) return l;
+  const was = l.originalPrice ?? d.originalPrice ?? l.price;
+  return { ...l, price: d.price, ...(was && (cents(was) ?? 0) > sale ? { originalPrice: was } : {}) };
 }

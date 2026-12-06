@@ -32,6 +32,7 @@ jobs:
             ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
             ${{ steps.meta.outputs.image }}:latest
           labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
             io.hass.type=addon
             io.hass.arch=amd64
             io.hass.version=${{ steps.meta.outputs.version }}

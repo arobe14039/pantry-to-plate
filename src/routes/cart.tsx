@@ -2,13 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MapPin, Minus, Plus, Search, ShoppingCart, Ticket, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAction } from "@/hooks/use-action";
-import { addCartItem, applyCartPromo, emptyCart, getPromos, removeCartPromo, removeFromCart, searchCartStore, setCartQty } from "@/lib/app.functions";
-import { fmtQty, type CartLine, type Order, type StoreItem } from "@/lib/meals";
+import { addCartItem, applyCartPromo, emptyCart, getPromos, removeCartPromo, removeFromCart, searchCartStore, setCartQty, getItemDetails, startCartWithItem } from "@/lib/app.functions";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { fmtQty, type CartLine, type Order, type StoreItem, type ItemDetails } from "@/lib/meals";
 import { stateQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/cart")({
@@ -44,9 +45,13 @@ function CartPage() {
       {!cart ? (
         <div className="space-y-3 rounded-2xl border border-dashed p-8 text-center">
           <ShoppingCart className="mx-auto size-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">Your cart is empty. Build one from your shopping list.</p>
+          <p className="text-sm text-muted-foreground">Your cart is empty. Build one from your shopping list, or search the store below.</p>
           <Button asChild><Link to="/shopping">Go to shopping list</Link></Button>
         </div>
+      ) : null}
+      {!cart ? (
+        data.settings.storeId ? <AddItems disabled={false} storeName={data.settings.storeQuery} />
+          : <p className="text-sm text-muted-foreground">To search the store and add your own items, <Link to="/settings" className="underline">pick your grocery store in Settings</Link>.</p>
       ) : cart.status === "building" ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Finding your items at DoorDash…</p>
       ) : cart.status === "failed" ? (
@@ -160,42 +165,119 @@ function CartRow({ line: l, disabled, pending, onQty, onRemove }: { line: CartLi
   );
 }
 
-function AddItems({ order: o, disabled }: { order: Order; disabled: boolean }) {
+function AddItems({ order: o, disabled, storeName }: { order?: Order; disabled: boolean; storeName?: string }) {
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<StoreItem | null>(null);
   const searchFn = useServerFn(searchCartStore);
-  const search = useMutation({ mutationFn: (query: string) => searchFn({ data: { id: o.id, query } }), onError: (e) => toast.error(e.message) });
+  const search = useMutation({ mutationFn: (query: string) => searchFn({ data: { ...(o ? { id: o.id } : {}), query } }), onError: (e) => toast.error(e.message) });
   const add = useAction(addCartItem);
-  const inCart = new Set((o.cartLines ?? []).map((l) => l.itemId));
+  const start = useAction(startCartWithItem);
+  const busy = disabled || add.isPending || start.isPending;
+  const inCart = new Set((o?.cartLines ?? []).map((l) => l.itemId));
+  const where = o?.storeName ?? storeName ?? "your store";
+  const addItem = (it: StoreItem, quantity = 1) => {
+    const done = (r: { errors: string[] }) => { showErrors(r); if (!r.errors.length) toast.success(`Added ${it.name}`); setOpen(null); };
+    if (o) add.mutate({ id: o.id, itemId: it.itemId, name: it.name, quantity }, { onSuccess: done });
+    else start.mutate({ itemId: it.itemId, name: it.name, quantity }, { onSuccess: done });
+  };
   return (
-    <section className="space-y-3">
+    <section className="space-y-3" aria-label="Search the store">
+      <h2 className="font-semibold">Add your own items</h2>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 2) search.mutate(q.trim()); }}>
-        <Input aria-label={`Search ${o.storeName ?? "the store"}`} placeholder={`Add something from ${o.storeName ?? "this store"}…`} value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input aria-label={`Search ${where}`} placeholder={`Search ${where} — milk, coffee, paper towels…`} value={q} onChange={(e) => setQ(e.target.value)} />
         <Button type="submit" variant="outline" disabled={search.isPending || q.trim().length < 2}>
           {search.isPending ? <Loader2 className="animate-spin" /> : <Search />} Search
         </Button>
       </form>
       {search.data && (
         search.data.length === 0 ? <p className="text-sm text-muted-foreground">No matches at this store.</p> : (
-          <ul className="divide-y rounded-2xl border" aria-label="Search results">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="Search results">
             {search.data.map((it: StoreItem) => (
-              <li key={it.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  {it.image && <img src={it.image} alt="" width={40} height={40} loading="lazy" className="size-10 shrink-0 rounded-md object-cover" />}
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{it.name}</p>
-                    {it.price && <p className="text-xs text-muted-foreground">{it.price}</p>}
+              <li key={it.itemId} className="flex flex-col overflow-hidden rounded-2xl border bg-card">
+                <button type="button" className="flex flex-1 flex-col text-left" onClick={() => setOpen(it)} aria-label={`Details for ${it.name}`}>
+                  <div className="relative aspect-square bg-muted">
+                    {it.image ? <img src={it.image} alt="" loading="lazy" className="size-full object-contain p-2" /> : <ShoppingCart className="absolute inset-0 m-auto size-8 text-muted-foreground" />}
+                    {it.discount && <span className="absolute left-2 top-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{it.discount}</span>}
                   </div>
+                  <div className="flex-1 space-y-0.5 p-3">
+                    <p className="flex flex-wrap items-baseline gap-1.5">
+                      {it.price && <span className="font-semibold tabular-nums">{it.price}</span>}
+                      {it.originalPrice && <span className="text-xs text-muted-foreground line-through">{it.originalPrice}</span>}
+                    </p>
+                    {it.brand && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{it.brand}</p>}
+                    <p className="line-clamp-2 text-sm">{it.name}</p>
+                    <p className="text-xs text-muted-foreground">{[it.size, it.unitPrice, it.soldByWeight ? "sold by weight" : undefined].filter(Boolean).join(" · ")}</p>
+                    {it.outOfStock && <p className="text-xs font-medium text-destructive">Out of stock</p>}
+                  </div>
+                </button>
+                <div className="p-3 pt-0">
+                  <Button size="sm" className="w-full" variant={inCart.has(it.itemId) ? "secondary" : "default"} disabled={busy || it.outOfStock} onClick={() => addItem(it)}>
+                    <Plus /> {inCart.has(it.itemId) ? "Add another" : "Add"}
+                  </Button>
                 </div>
-                <Button size="sm" variant={inCart.has(it.itemId) ? "secondary" : "default"} disabled={disabled || add.isPending}
-                  onClick={() => add.mutate({ id: o.id, itemId: it.itemId, name: it.name, quantity: 1 }, { onSuccess: (r) => { showErrors(r); if (!r.errors.length) toast.success(`Added ${it.name}`); } })}>
-                  <Plus /> {inCart.has(it.itemId) ? "Add another" : "Add"}
-                </Button>
               </li>
             ))}
           </ul>
         )
       )}
+      <ItemDialog item={open} {...(o ? { orderId: o.id } : {})} busy={busy} onClose={() => setOpen(null)} onAdd={addItem} />
     </section>
+  );
+}
+
+function ItemDialog({ item, orderId, busy, onClose, onAdd }: { item: StoreItem | null; orderId?: string; busy: boolean; onClose: () => void; onAdd: (it: StoreItem, qty: number) => void }) {
+  const [qty, setQty] = useState(1);
+  const details = useQuery({
+    queryKey: ["item", item?.itemId ?? ""],
+    queryFn: () => getItemDetails({ data: { ...(orderId ? { id: orderId } : {}), itemId: item?.itemId ?? "" } }),
+    enabled: !!item,
+  });
+  const d = { ...item, ...details.data } as (StoreItem & Partial<ItemDetails>) | undefined;
+  const step = d?.soldByWeight ? 0.5 : 1;
+  return (
+    <Dialog open={!!item} onOpenChange={(v) => { if (!v) { onClose(); setQty(1); } }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        {d && item && (
+          <>
+            <DialogHeader>
+              {d.brand && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{d.brand}</p>}
+              <DialogTitle>{d.name}</DialogTitle>
+              <DialogDescription>{[d.size, d.unitPrice].filter(Boolean).join(" · ") || "Product details from DoorDash"}</DialogDescription>
+            </DialogHeader>
+            <div className="flex gap-2 overflow-x-auto">
+              {(d.images?.length ? d.images : d.image ? [d.image] : []).map((src) => (
+                <img key={src} src={src} alt={d.name} className="size-40 shrink-0 rounded-xl bg-muted object-contain p-2" />
+              ))}
+            </div>
+            <p className="flex flex-wrap items-baseline gap-2">
+              {d.price && <span className="text-2xl font-bold tabular-nums">{d.price}</span>}
+              {d.originalPrice && <span className="text-muted-foreground line-through">{d.originalPrice}</span>}
+              {d.discount && <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{d.discount}</span>}
+              {d.outOfStock && <span className="text-sm font-medium text-destructive">Out of stock</span>}
+            </p>
+            {details.isPending && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading details…</p>}
+            {details.isError && <p className="text-sm text-muted-foreground">DoorDash didn't send more details for this item.</p>}
+            {d.description && <p className="text-sm">{d.description}</p>}
+            {!!d.options?.length && <p className="rounded-lg bg-muted px-3 py-2 text-sm">Needs a choice of {d.options.join(", ")} — pick it in the DoorDash app.</p>}
+            {!!d.extra?.length && (
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+                {d.extra.map((x) => (<Fragment key={x.label}><dt className="capitalize text-muted-foreground">{x.label}</dt><dd className="break-words">{x.value}</dd></Fragment>))}
+              </dl>
+            )}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1">
+                <Button size="icon" variant="outline" className="size-8" aria-label="Decrease quantity" disabled={qty <= step} onClick={() => setQty((x) => Math.max(step, x - step))}><Minus /></Button>
+                <span className="w-10 text-center tabular-nums">{fmtQty(qty)}</span>
+                <Button size="icon" variant="outline" className="size-8" aria-label="Increase quantity" onClick={() => setQty((x) => x + step)}><Plus /></Button>
+              </div>
+              <Button className="flex-1" disabled={busy || d.outOfStock || !!d.options?.length} onClick={() => { onAdd(item, qty); setQty(1); }}>
+                {busy ? <Loader2 className="animate-spin" /> : <Plus />} Add to cart
+              </Button>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 

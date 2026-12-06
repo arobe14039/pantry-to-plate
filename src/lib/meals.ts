@@ -65,7 +65,13 @@ export type OrderStatus =
 /** A line of the open DoorDash cart (`cart show` items[]). lineId is the cart-line id, itemId the menu item. */
 export type CartLine = { lineId: string; itemId: string; name: string; quantity: number; price?: string; unit?: string };
 /** A `find-items` search hit that can be added to the cart. */
-export type StoreItem = { itemId: string; name: string; price?: string; image?: string };
+/** A store product as find-items / item-details describe it; every field but id and name is optional. */
+export type StoreItem = {
+  itemId: string; name: string; price?: string; originalPrice?: string; discount?: string;
+  brand?: string; size?: string; unitPrice?: string; image?: string; description?: string;
+  outOfStock?: boolean; rating?: string; soldByWeight?: boolean;
+};
+export type ItemDetails = StoreItem & { images: string[]; options: string[]; extra: { label: string; value: string }[] };
 export type MatchedItem = { requested: string; name: string; quantity: number; price?: string; originalPrice?: string };
 /** A line of the priced cart (quote.store_order_cart.orders[].order_items[]). */
 export type QuotedItem = { name: string; quantity: number; unitPrice?: string };

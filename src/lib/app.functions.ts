@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { norm, qtyPlan, weekStartOf, type Order, type Promo } from "./meals";
 import { allRecipes, patchOrder, refreshOrderStatus } from "./app.server";
-import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, applyPromo, buildCart, listPromos, priceIngredients, removePromo, checkoutUrl, deleteCart, findItems, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
+import { authStatus, nearbyStores, finishSignIn, signOut, startSignIn, addToCart, applyPromo, buildCart, listPromos, priceIngredients, removePromo, checkoutUrl, deleteCart, findItems, itemDetails, startCart, removeCartLine, showCart, DdError, defaultCardName, isMock, listAddresses, listCards, previewOrder, setDefaultAddress, setDefaultCard, submitOrder as ddSubmit, type Preview, type PreviewOpts } from "./doordash.server";
 import { notify } from "./ha.server";
 import { newId, readData, updateData } from "./store.server";
 
@@ -281,11 +281,45 @@ export const addCartItem = createServerFn({ method: "POST" })
     return { errors };
   });
 
+/** The store to search: the open cart's store, else the one picked in Settings. */
+async function searchStoreId(id?: string) {
+  const d = await readData();
+  const o = id ? d.orders.find((x) => x.id === id && x.status === "preview") : undefined;
+  const storeId = o?.storeId ?? d.settings.storeId;
+  if (!storeId) throw new Error("Pick your grocery store in Settings first, so search knows where to look.");
+  return storeId;
+}
+
 export const searchCartStore = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ id: z.string(), query: z.string().trim().min(2).max(80) }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().optional(), query: z.string().trim().min(2).max(80) }).parse(d))
+  .handler(async ({ data }) => findItems(await searchStoreId(data.id), data.query));
+
+export const getItemDetails = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().optional(), itemId: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const o = await openCart(data.id);
-    return findItems(o.storeId, data.query);
+    const { menuId: _m, ...rest } = await itemDetails(await searchStoreId(data.id), data.itemId);
+    return rest;
+  });
+
+/** With no cart open: starts one at the Settings store with this item, then prices it. */
+export const startCartWithItem = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ itemId: z.string().min(1).max(200), name: z.string().max(200), quantity: z.number().min(0.01).max(99) }).parse(d))
+  .handler(async ({ data }) => {
+    const before = await readData();
+    if (before.orders.some((o) => o.status === "preview" || o.status === "building")) throw new Error("You already have a cart open. Add to that one.");
+    const storeId = before.settings.storeId;
+    if (!storeId) throw new Error("Pick your grocery store in Settings first.");
+    const ownCarts = before.orders.filter((o) => o.status === "failed").flatMap((o) => (o.cartUuid ? [o.cartUuid] : []));
+    const cart = await startCart(storeId, data, ownCarts);
+    const id = newId();
+    const order: Order = {
+      id, weekStart: weekStartOf(new Date()), createdAt: new Date().toISOString(), status: "preview", lines: [],
+      storeId, ...(before.settings.storeQuery ? { storeName: before.settings.storeQuery } : {}), cartUuid: cart.cartUuid, menuId: cart.menuId,
+      log: ["Cart started from search"],
+    };
+    await updateData((d) => { d.orders.push(order); });
+    await syncCart(order as Order & { cartUuid: string });
+    return { id, errors: cart.errors };
   });
 
 /** Empties the DoorDash cart and closes it here. Nothing was bought. */

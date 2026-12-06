@@ -6,7 +6,7 @@
 import { execFile } from "node:child_process";
 import { access, constants, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { norm, purchaseQuantity, toCents, type CartLine, type PriceInfo, type Promo, type Delivery, type DeliverySlot, type StoreItem, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
+import { norm, purchaseQuantity, toCents, type CartLine, type PriceInfo, type Promo, type Delivery, type DeliverySlot, type StoreItem, type ItemDetails, type Ingredient, type MatchedItem, type QuotedItem, type ReceiptLine, type TipOption, type Tracking } from "./meals";
 
 const BIN = () => process.env["DD_CLI_PATH"] ?? "dd-cli";
 const INTENT =
@@ -232,20 +232,79 @@ export async function deleteCart(cartUuid: string): Promise<void> {
   await dd(["cart", "delete", "--cart-uuid", cartUuid]);
 }
 
-/** Searches the cart's store (`find-items`). */
+const pick = (e: Json, ...keys: string[]) => { for (const k of keys) { const v = e[k]; const s = str(v) ?? money(v); if (s?.trim()) return s.trim(); } return undefined; };
+const https = (v: unknown) => { const s = str(v) ?? str(obj(v)["url"]); return s?.startsWith("https://") ? s : undefined; };
+const centsText = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? `$${(v / 100).toFixed(2)}` : undefined);
+
+/** Reads whatever product fields DoorDash sent; field names vary, so try the known spellings. */
+function parseItem(e: Json): StoreItem | undefined {
+  const itemId = str(e["item_id"] ?? e["id"]);
+  if (!itemId) return undefined;
+  const price = pick(e, "price", "display_price", "price_display") ?? centsText(e["price_cents"] ?? e["unit_amount"]);
+  const original = pick(e, "original_price", "strikethrough_price", "base_price");
+  const image = https(e["image_url"] ?? e["img_url"] ?? e["image"] ?? e["photo_url"] ?? arr(e["images"])[0]);
+  const stock = e["in_stock"] ?? e["is_available"] ?? e["available"];
+  const raw: Record<string, string | boolean | undefined> = {
+    price, originalPrice: original && original !== price ? original : undefined,
+    discount: pick(e, "discount_text", "promo_text", "badge_text"),
+    brand: pick(e, "brand", "brand_name"),
+    size: pick(e, "size", "display_size", "unit_size", "package_size", "display_unit"),
+    unitPrice: pick(e, "unit_price", "price_per_unit", "display_unit_price", "price_per_unit_display"),
+    image, description: pick(e, "description", "item_description"),
+    outOfStock: stock === false || e["out_of_stock"] === true ? true : undefined,
+    rating: pick(e, "rating", "average_rating"),
+    soldByWeight: e["purchase_type"] === "PURCHASE_TYPE_MEASUREMENT" || e["sold_by_weight"] === true ? true : undefined,
+  };
+  const it = { itemId, name: pick(e, "name", "item_name") ?? "Item", ...Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined)) } as StoreItem;
+  return it;
+}
+
+/** Searches a store's catalog (`find-items`). */
 export async function findItems(storeId: string, query: string): Promise<StoreItem[]> {
   const r = body(await dd(["find-items", "--store-id", storeId, "--query", query]));
   const res = r["results"];
   const list = Array.isArray(res) ? arr(res) : Object.values(obj(res)).flatMap((v) => arr(v));
   const seen = new Set<string>();
   return list.flatMap((e) => {
-    const itemId = str(e["item_id"] ?? e["id"]);
-    if (!itemId || seen.has(itemId)) return [];
-    seen.add(itemId);
-    const price = str(e["price"]) ?? money(e["price"]) ?? str(e["display_price"]);
-    const image = str(e["image_url"] ?? e["img_url"] ?? e["image"]);
-    return [{ itemId, name: str(e["name"] ?? e["item_name"]) ?? "Item", ...(price ? { price } : {}), ...(image?.startsWith("https://") ? { image } : {}) }];
-  }).slice(0, 20);
+    const it = parseItem(e);
+    if (!it || seen.has(it.itemId)) return [];
+    seen.add(it.itemId);
+    return [it];
+  }).slice(0, 30);
+}
+
+/** Full product info (`item-details`): description, photos, required choices, menu id. */
+export async function itemDetails(storeId: string, itemId: string): Promise<ItemDetails & { menuId?: string }> {
+  const r = body(await dd(["item-details", "--store-id", storeId, "--item-id", itemId]));
+  const e = { ...r, ...obj(r["item"]) };
+  const base = parseItem(e) ?? { itemId, name: "Item" };
+  const images = [...new Set([base.image, ...arr(e["images"]).map(https), ...(Array.isArray(e["image_urls"]) ? (e["image_urls"] as unknown[]).map(https) : [])].filter((x): x is string => !!x))];
+  const options = arr(e["options"] ?? e["option_lists"] ?? e["extras"]).flatMap((o) => (o["required"] === true || Number(o["min_num_options"] ?? 0) > 0 ? [str(o["name"]) ?? "an option"] : []));
+  const known = new Set(["brand", "brand_name", "size", "display_size", "unit_size", "package_size", "display_unit", "unit_price", "price_per_unit", "display_unit_price", "original_price", "strikethrough_price", "discount_text", "in_stock", "is_available", "image_urls", "menu_id", "item_id", "id", "name", "item_name", "price", "description", "image_url", "images", "menu_id", "options", "option_lists", "extras", "success", "result", "item", "store_id"]);
+  const extra = Object.entries(e).flatMap(([k, v]) => {
+    if (known.has(k)) return [];
+    const s = typeof v === "string" || typeof v === "number" ? String(v) : typeof v === "boolean" ? (v ? "Yes" : "No") : undefined;
+    return s && s.length < 120 && !s.startsWith("http") ? [{ label: k.replace(/_/g, " "), value: s }] : [];
+  }).slice(0, 12);
+  const menuId = str(e["menu_id"]);
+  return { ...base, images, options, extra, ...(menuId ? { menuId } : {}) };
+}
+
+/** Starts a cart at a store with one item. Refuses when the user has their own cart open there. */
+export async function startCart(storeId: string, item: { itemId: string; name: string; quantity: number }, ownCarts: string[]): Promise<{ cartUuid: string; menuId: string; errors: string[] }> {
+  const det = await itemDetails(storeId, item.itemId);
+  if (!det.menuId) throw new DdError("DoorDash didn't return a menu for this store.", "bad_response", 6);
+  for (const c of arr(body(await dd(["cart", "list", "--store-id", storeId]))["carts"])) {
+    const uuid = str(c["cart_uuid"]);
+    if (!uuid) continue;
+    if (ownCarts.includes(uuid)) await dd(["cart", "delete", "--cart-uuid", uuid]);
+    else throw new DdError("You already have an open DoorDash cart at this store. Check out or delete it in the DoorDash app, then try again.", "tool", 7);
+  }
+  const r = body(await dd(["cart", "add-items", "--store-id", storeId, "--menu-id", det.menuId, "--items-json", JSON.stringify([{ item_id: item.itemId, item_name: item.name, quantity: item.quantity }])]));
+  const cartUuid = str(r["cart_uuid"]);
+  const errors = arr(r["item_errors"]).map((x) => `${str(x["item_name"]) ?? item.name}: ${str(x["error_message"]) ?? "couldn't be added"}`);
+  if (!cartUuid) throw new DdError(errors[0] ?? str(r["message"]) ?? "DoorDash couldn't create the cart.", "tool", 7);
+  return { cartUuid, menuId: det.menuId, errors };
 }
 
 // ---- Price check: what each ingredient costs at the store this week ----
@@ -607,7 +666,26 @@ function mock(args: string[]): Json {
     if (qs.length > 1) return { success: true, results: Object.fromEntries(qs.map((q) => [q, [{ item_id: `sb-${q.replace(/\W+/g, "-")}`, name: `Store Brand ${q}`, price: q.length % 3 === 0 ? "$0.99" : "$9.99" }]])) };
     const q = flag("--query");
     const base = q.replace(/\b\w/g, (c) => c.toUpperCase());
-    return { success: true, results: { [q]: [`${base}`, `Organic ${base}`, `${base} Family Size`].map((name, i) => ({ item_id: `f-${q.toLowerCase().replace(/\W+/g, "-")}-${i}`, name, price: mockPrice(`f-${i}${q}`) })) } };
+    const brands = ["Kroger", "Simple Truth Organic", "Private Selection"];
+    const sizes = ["16 oz", "12 oz", "32 oz"];
+    return { success: true, results: { [q]: [`${base}`, `Organic ${base}`, `${base} Family Size`].map((name, i) => {
+      const price = mockPrice(`f-${i}${q}`);
+      const onSale = i === 1;
+      return {
+        item_id: `f-${q.toLowerCase().replace(/\W+/g, "-")}-${i}`, name: `${brands[i]} ${name}`, brand: brands[i], price,
+        ...(onSale ? { original_price: `$${(Number(price.slice(1)) + 1).toFixed(2)}`, discount_text: "Save $1.00" } : {}),
+        display_size: sizes[i], price_per_unit: `$${(Number(price.slice(1)) / Number.parseInt(sizes[i] ?? "16")).toFixed(2)}/oz`,
+        image_url: `https://www.themealdb.com/images/ingredients/${encodeURIComponent(q.split(" ")[0] ?? q)}-Small.png`,
+        in_stock: i !== 2 || q.length % 2 === 0,
+      };
+    }) } };
+  }
+  if (args[0] === "item-details") {
+    const id = flag("--item-id");
+    const q = id.replace(/^f-/, "").replace(/-\d+$/, "").replace(/-/g, " ");
+    return { success: true, menu_id: "m-1", item_id: id, name: q.replace(/\b\w/g, (c) => c.toUpperCase()), brand: "Kroger", price: mockPrice(id),
+      description: `Test-mode description for ${q}. Real details come from DoorDash.`, image_url: `https://www.themealdb.com/images/ingredients/${encodeURIComponent(q.split(" ")[0] ?? q)}.png`,
+      display_size: "16 oz", aisle: "Pantry", country_of_origin: "USA", options: [] };
   }
   if (cmd === "order preview") {
     const sched = args.includes("--scheduled-time");

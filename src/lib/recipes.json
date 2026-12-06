@@ -24,7 +24,7 @@
 "unit": "oz"
 },
 {
-"name": "red chilli",
+"name": "red chile",
 "qty": 1.0,
 "unit": "each"
 },
@@ -71,7 +71,7 @@
 ],
 "steps": [
 "Cook the quinoa following the pack instructions, then rinse in cold water and drain thoroughly.",
-"Meanwhile, mix the butter, chilli and garlic into a paste. Toss the chicken fillets in 2 tsp of the olive oil with some seasoning. Lay in a hot griddle pan and cook for 3-4 mins each side or until cooked through. Transfer to a plate, dot with the spicy butter and set aside to melt.",
+"Meanwhile, mix the butter, chile and garlic into a paste. Toss the chicken fillets in 2 tsp of the olive oil with some seasoning. Lay in a hot griddle pan and cook for 3-4 mins each side or until cooked through. Transfer to a plate, dot with the spicy butter and set aside to melt.",
 "Next, tip the tomatoes, olives, onion, feta and mint into a bowl. Toss in the cooked quinoa. Stir through the remaining olive oil, lemon juice and zest, and season well. Serve with the chicken fillets on top, drizzled with any buttery chicken juices."
 ]
 },
@@ -86,7 +86,7 @@
 "fish",
 "pescatarian"
 ],
-"cuisine": "British",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/1549542994.jpg",
 "source": "https://www.bbcgoodfood.com/recipes/4521/salmon-avocado-and-cucumber-salad",
 "ingredients": [
@@ -146,7 +146,7 @@
 "tags": [
 "pork"
 ],
-"cuisine": null,
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/djdg8l1784578885.jpg",
 "source": "https://www.delish.com/cooking/recipe-ideas/a64854750/homemade-cuban-sandwiches-recipe/",
 "ingredients": [
@@ -235,7 +235,7 @@
 "Transfer pork to oven and roast until an instant-read thermometer inserted into thickest part registers 140°, 15 to 20 minutes.",
 "To build sandwiches, cut loaf in half crosswise, then cut each piece in half lengthwise for 4 pieces total. Spread butter on outside of bread on the top and bottom. Spread mustard mixture on cut sides of bread. On 2 bread pieces, layer each with 2 oz. cheese, 4 oz. ham, half of roast pork, 4 pickle slices, and remaining 2 oz. cheese. Close with remaining bread pieces and wrap each sandwich in foil.",
 "Heat a large cast-iron skillet over medium heat. Place foil-wrapped sandwiches in skillet, then place another heavy skillet on top to create a homemade sandwich press. If you don’t have another heavy skillet, weigh the pan down with another lighter skillet or baking sheet, then top with couple of canned goods.",
-"Grill sandwiches, turning halfway through, until toasted and cheese is melted, 3 to 4 minutes per side. Cut each sandwich in half and serve."
+"broiler sandwiches, turning halfway through, until toasted and cheese is melted, 3 to 4 minutes per side. Cut each sandwich in half and serve."
 ]
 },
 {
@@ -338,7 +338,7 @@
 "tags": [
 "vegetarian"
 ],
-"cuisine": null,
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/p5nzbk1782680889.jpg",
 "source": "https://cookinglsl.com/bulgarian-white-bean-soup/",
 "ingredients": [
@@ -358,12 +358,12 @@
 "unit": "tbsp"
 },
 {
-"name": "red pepper",
+"name": "red bell pepper",
 "qty": 2.0,
 "unit": "each"
 },
 {
-"name": "tomato puree",
+"name": "tomato paste",
 "qty": 1.0,
 "unit": "each"
 },
@@ -414,66 +414,9 @@
 "steps": [
 "Place beans in a large pot and cover with cold water. Soak for at least 4 hours or overnight. Drain and rinse, before you use in the soup.",
 "Chop one of the onions and leave the other one whole. Chop carrots.",
-"Heat oil on a large pot over medium heat. Add the onion and carrots. Cook for 2 minutes. Add beans, water, peppers, head of onion, salt, pepper, summer savory, mint, thyme, Vegeta and tomato puree. Stir, bring to a boil, then reduce to a simmer and cook for 2 hours, or until the beans are tender.",
+"Heat oil on a large pot over medium heat. Add the onion and carrots. Cook for 2 minutes. Add beans, water, peppers, head of onion, salt, pepper, summer savory, mint, thyme, Vegeta and tomato paste. Stir, bring to a boil, then reduce to a simmer and cook for 2 hours, or until the beans are tender.",
 "Remove the peppers and whole onion. Mash the onion. Peel peppers and chop. Return to the pot.",
 "Add more salt and pepper, if needed. Garnish with chopped parsley. Serve."
-]
-},
-{
-"id": "chorizo-chickpea-soup",
-"name": "Chorizo & chickpea soup",
-"meal": "lunch",
-"minutes": 30,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"pork"
-],
-"cuisine": "Spanish",
-"image": "https://www.themealdb.com/images/media/meals/kggfo91763288633.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/chorizo-chickpea-soup",
-"ingredients": [
-{
-"name": "tinned tomatos",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "chorizo",
-"qty": 3.9,
-"unit": "oz"
-},
-{
-"name": "savoy cabbage",
-"qty": 4.9,
-"unit": "oz"
-},
-{
-"name": "chilli flakes",
-"qty": 1,
-"unit": "each"
-},
-{
-"name": "chickpeas",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "chicken stock",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "crusty bread",
-"qty": 1,
-"unit": "each"
-}
-],
-"steps": [
-"Put a medium pan on the heat and tip in the tomatoes, followed by a can of water. While the tomatoes are heating, quickly chop the chorizo into chunky pieces (removing any skin) and shred the cabbage.",
-"Pile the chorizo and cabbage into the pan with the chilli flakes and chickpeas, then crumble in the stock cube. Stir well, cover and leave to bubble over a high heat for 6 mins or until the cabbage is just tender. Ladle into bowls and eat with crusty or garlic bread."
 ]
 },
 {
@@ -486,7 +429,7 @@
 "tags": [
 "chicken"
 ],
-"cuisine": "United States",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/sbx7n71587673021.jpg",
 "source": "https://hilahcooking.com/chick-fil-a-copycat/",
 "ingredients": [
@@ -516,7 +459,7 @@
 "unit": "each"
 },
 {
-"name": "icing sugar",
+"name": "powdered sugar",
 "qty": 1.0,
 "unit": "tbsp"
 },
@@ -705,7 +648,7 @@
 "unit": "oz"
 },
 {
-"name": "red chilli",
+"name": "red chile",
 "qty": 1.0,
 "unit": "each"
 },
@@ -816,66 +759,10 @@
 }
 ],
 "steps": [
-"Heat oven to 200C/180C fan/gas 6 and line a baking tray with foil. Drain the chickpeas, pat dry and tip onto the prepared baking tray. Add the oil and paprika, toss to coat, then roast for 20-25 mins until browned and crisp, shaking halfway through cooking.",
+"Heat oven to 390°F and line a baking sheet with foil. Drain the chickpeas, pat dry and tip onto the prepared baking sheet. Add the oil and paprika, toss to coat, then roast for 20-25 mins until browned and crisp, shaking halfway through cooking.",
 "Meanwhile, put the tomatoes and onion in a small bowl with the vinegar and set aside to pickle. Put the avocado in another bowl and mash with a fork, leaving some larger chunks. Stir in the lime juice and season well. Mix the soured cream with the harissa and set aside until ready to serve.",
 "Heat a griddle pan until nearly smoking. Add the tortillas , one at a time, charring each side until hot with griddle lines.",
 "Put everything on the table and build the fajitas : spread a little of the harissa cream over the tortilla, top with roasted chickpeas, guacamole, pickled salsa and coriander, if you like. Serve with the lime wedges for squeezing over."
-]
-},
-{
-"id": "salmon-noodle-wraps",
-"name": "Salmon noodle wraps",
-"meal": "lunch",
-"minutes": 20,
-"methods": [],
-"servings": 4,
-"tags": [
-"fish",
-"pescatarian"
-],
-"cuisine": "Vietnamese",
-"image": "https://www.themealdb.com/images/media/meals/prrirc1763781360.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/salmon-noodle-wraps",
-"ingredients": [
-{
-"name": "rice noodles",
-"qty": 3.5,
-"unit": "oz"
-},
-{
-"name": "spring onions",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "petit pois",
-"qty": 1.8,
-"unit": "oz"
-},
-{
-"name": "chilli",
-"qty": 3.0,
-"unit": "oz"
-},
-{
-"name": "coriander",
-"qty": 3.0,
-"unit": "oz"
-},
-{
-"name": "lime",
-"qty": 3.0,
-"unit": "oz"
-},
-{
-"name": "salmon",
-"qty": 0.66,
-"unit": "lb"
-}
-],
-"steps": [
-"Heat oven to 200C/fan 180C/gas 6. Put the noodles in a bowl and pour over enough boiling water to just cover them. Leave for 2 mins, until they are bendable, but not too soft, then drain well. Return to the bowl with the spring onions, petit pois, salt and pepper and a third of the butter. Mix well until the butter has melted.",
-"Pile the noodles and vegetables onto two large squares of baking parchment, then sit the salmon on top. Slice the remaining butter and arrange over the top of the salmon. Bring the ends of the paper over the fish, fold them together to seal, then tuck the ends of the paper underneath so there are no gaps. Put the parcels on a baking sheet and bake for 15-20 mins. Transfer to dinner plates and serve without delay."
 ]
 },
 {
@@ -929,7 +816,7 @@
 "unit": "each"
 },
 {
-"name": "spring onions",
+"name": "green onions",
 "qty": 4.0,
 "unit": "each"
 },
@@ -957,9 +844,9 @@
 "steps": [
 "Cooking in a cajun spice and cayenne pepper marinade makes this fish super succulent and flavoursome. Top with a zesty dressing and serve in a tortilla for a quick, fuss-free main that's delightfully summery.",
 "On a large plate, mix the cajun spice and cayenne pepper with a little seasoning and use to coat the fish all over.",
-"Heat a little oil in a frying pan, add in the fish and cook over a medium heat until golden. Reduce the heat and continue frying until the fish is cooked through, about 10 minutes. Cook in batches if you don’t have enough room in the pan.",
+"Heat a little oil in a skillet, add in the fish and cook over a medium heat until golden. Reduce the heat and continue frying until the fish is cooked through, about 10 minutes. Cook in batches if you don’t have enough room in the pan.",
 "Meanwhile, prepare the dressing by combining all the ingredients with a little seasoning.",
-"Soften the tortillas by heating in the microwave for 5-10 seconds. Pile high with the avocado, lettuce and spring onion, add a spoonful of salsa, top with large flakes of fish and drizzle over the dressing."
+"Soften the tortillas by heating in the microwave for 5-10 seconds. Pile high with the avocado, lettuce and green onions, add a spoonful of salsa, top with large flakes of fish and drizzle over the dressing."
 ]
 },
 {
@@ -1027,7 +914,7 @@
 "staple": true
 },
 {
-"name": "spring onions",
+"name": "green onions",
 "qty": 1.0,
 "unit": "each"
 }
@@ -1100,7 +987,7 @@
 "staple": true
 },
 {
-"name": "spring onions",
+"name": "green onions",
 "qty": 1.0,
 "unit": "each"
 },
@@ -1120,162 +1007,6 @@
 "Add the sesame oil to the pan followed by the tomatoes and stir-fry over medium heat until the tomatoes are softened but not mushy, about 3 minutes. Add the chicken bouillon powder, sugar, and white pepper. Toss until combined and the sugar and bouillon have dissolved, about 1 minute.",
 "Add eggs, stir-fry, and garnish:",
 "Add the eggs back to the pan with the tomatoes. Stir-fry for about 2 minutes to heat through and combine. Taste, adding salt only if needed. Sprinkle with the green onions and serve with steamed rice.on of water, plus salt to taste."
-]
-},
-{
-"id": "bang-bang-prawn-salad",
-"name": "Bang bang prawn salad",
-"meal": "lunch",
-"minutes": 20,
-"methods": [],
-"servings": 4,
-"tags": [
-"fish",
-"pescatarian"
-],
-"cuisine": "Vietnamese",
-"image": "https://www.themealdb.com/images/media/meals/4xcfai1763765676.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/bang-bang-prawn-salad",
-"ingredients": [
-{
-"name": "rice noodles",
-"qty": 4.9,
-"unit": "oz"
-},
-{
-"name": "peanut butter",
-"qty": 3.0,
-"unit": "tbsp"
-},
-{
-"name": "coconut milk",
-"qty": 4.0,
-"unit": "tbsp"
-},
-{
-"name": "sweet chilli sauce",
-"qty": 3.0,
-"unit": "tbsp"
-},
-{
-"name": "spring onions",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "cucumber",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "bean sprouts",
-"qty": 0.66,
-"unit": "lb"
-},
-{
-"name": "prawns",
-"qty": 7.1,
-"unit": "oz"
-}
-],
-"steps": [
-"Cook the noodles following pack instructions, then rinse under cold water and drain thoroughly. In a small saucepan melt together the peanut butter, coconut milk, sweet chilli sauce and half the spring onions, adding 1-2 tbsp of water to loosen the mixture to a drizzling consistency.",
-"Mix the noodles, cucumber and beansprouts in a serving dish. Top with the prawns, drizzle over the peanut sauce and scatter over the remaining spring onions."
-]
-},
-{
-"id": "ribollita",
-"name": "Ribollita",
-"meal": "lunch",
-"minutes": 60,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"vegetarian"
-],
-"cuisine": "Italian",
-"image": "https://www.themealdb.com/images/media/meals/xrrwpx1487347049.jpg",
-"source": "https://cooking.nytimes.com/recipes/1016052-ribollita",
-"ingredients": [
-{
-"name": "olive oil",
-"qty": 5.0,
-"unit": "tbsp"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "carrots",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "celery",
-"qty": 1.0,
-"unit": "stalk"
-},
-{
-"name": "garlic",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "cannellini beans",
-"qty": 2.0,
-"unit": "cup"
-},
-{
-"name": "canned tomatoes",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "water",
-"qty": 4.0,
-"unit": "cup",
-"staple": true
-},
-{
-"name": "rosemary",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "thyme",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "kale",
-"qty": 1.0,
-"unit": "lb"
-},
-{
-"name": "wholegrain bread",
-"qty": 4.0,
-"unit": "each"
-},
-{
-"name": "red onions",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "parmesan",
-"qty": 0.5,
-"unit": "cup"
-}
-],
-"steps": [
-"Put 2 tablespoons of the oil in a large pot over medium heat. When it’s hot, add onion, carrot, celery and garlic; sprinkle with salt and pepper and cook, stirring occasionally, until vegetables are soft, 5 to 10 minutes.",
-"Heat the oven to 500 degrees. Drain the beans; if they’re canned, rinse them as well. Add them to the pot along with tomatoes and their juices and stock, rosemary and thyme. Bring to a boil, then reduce heat so the soup bubbles steadily; cover and cook, stirring once or twice to break up the tomatoes, until the flavors meld, 15 to 20 minutes.",
-"Fish out and discard rosemary and thyme stems, if you like, and stir in kale. Taste and adjust seasoning. Lay bread slices on top of the stew so they cover the top and overlap as little as possible. Scatter red onion slices over the top, drizzle with the remaining 3 tablespoons oil and sprinkle with Parmesan.",
-"Put the pot in the oven and bake until the bread, onions and cheese are browned and crisp, 10 to 15 minutes. (If your pot fits under the broiler, you can also brown the top there.) Divide the soup and bread among 4 bowls and serve."
 ]
 },
 {
@@ -1374,7 +1105,7 @@
 "Blanch or steam the broccoli:",
 "Bring a pot of water to a boil. Add the broccoli and cook until crisp-tender, about 2 minutes. Drain thoroughly.",
 "Stir-fry the beef:",
-"Heat a large frying pan or wok over high heat until a bead of water sizzles and instantly evaporates upon contact. Add the cooking oil and swirl to coat.",
+"Heat a large skillet or wok over high heat until a bead of water sizzles and instantly evaporates upon contact. Add the cooking oil and swirl to coat.",
 "Add the beef and immediately spread it out all over the surface of the wok or pan in a single layer (preferably not touching).",
 "Let the beef fry undisturbed for 1 minute. Flip the beef slices over, add the garlic to the pan, and fry for an additional 30 seconds to 1 minute until no longer pink.",
 "Add the sauce, cornstarch, and broccoli:",
@@ -1429,7 +1160,7 @@
 "unit": "lb"
 },
 {
-"name": "plain flour",
+"name": "all-purpose flour",
 "qty": 1.0,
 "unit": "tbsp"
 },
@@ -1455,7 +1186,7 @@
 }
 ],
 "steps": [
-"Heat the olive oil in a non-stick frying pan then add the sliced onion and cook on a medium heat until completely softened, so around 15 mins, adding a little splash of water if they start to stick at all. Crush in the garlic and cook for a 2-3 mins further, then add the butter. Once the butter is foaming a little, add the mushrooms and cook for around 5 mins until completely softened. Season everything well, then tip onto a plate.",
+"Heat the olive oil in a non-stick skillet then add the sliced onion and cook on a medium heat until completely softened, so around 15 mins, adding a little splash of water if they start to stick at all. Crush in the garlic and cook for a 2-3 mins further, then add the butter. Once the butter is foaming a little, add the mushrooms and cook for around 5 mins until completely softened. Season everything well, then tip onto a plate.",
 "Tip the flour into a bowl with a big pinch of salt and pepper, then toss the steak in the seasoned flour. Add the steak pieces to the pan, splashing in a little oil if the pan looks particularly dry, and fry for 3-4 mins, until well coloured. Tip the onions and mushrooms back into the pan. Whisk the crème fraîche, mustard and beef stock together, then pour into the pan. Cook over a medium heat for around 5 mins. Scatter with parsley, then serve with pappardelle or rice."
 ]
 },
@@ -1472,7 +1203,7 @@
 "tags": [
 "beef"
 ],
-"cuisine": "United States",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/ursuup1487348423.jpg",
 "source": "http://www.simplyrecipes.com/recipes/beef_brisket_pot_roast/",
 "ingredients": [
@@ -1626,7 +1357,7 @@
 "unit": "tsp"
 },
 {
-"name": "ancho chillies",
+"name": "ancho chiles",
 "qty": 2.0,
 "unit": "each"
 },
@@ -1657,187 +1388,11 @@
 }
 ],
 "steps": [
-"Preheat the oven to 120C/225F/gas mark 1.",
+"Preheat the oven to 250°F.",
 "Take the meat out of the fridge to de-chill. Pulse the onions and garlic in a food processor until finely chopped. Heat 2 tbsp olive oil in a large casserole and sear the meat on all sides until golden.",
-"Set to one side and add another small slug of oil to brown the chorizo. Remove and add the onion and garlic, spices, herbs and chillies then cook until soft in the chorizo oil. Season with salt and pepper and add the vinegar, tomatoes, ketchup and sugar.",
+"Set to one side and add another small slug of oil to brown the chorizo. Remove and add the onion and garlic, spices, herbs and chiles then cook until soft in the chorizo oil. Season with salt and pepper and add the vinegar, tomatoes, ketchup and sugar.",
 "Put all the meat back into the pot with 400ml water (or red wine if you prefer), bring up to a simmer and cook, covered, in the low oven.",
 "After 2 hours, check the meat and add the beans. Cook for a further hour and just before serving, pull the meat apart with a pair of forks."
-]
-},
-{
-"id": "irish-stew",
-"name": "Irish stew",
-"meal": "dinner",
-"minutes": 120,
-"methods": [
-"one-pot",
-"slow-cooker"
-],
-"servings": 4,
-"tags": [
-"beef"
-],
-"cuisine": "Irish",
-"image": "https://www.themealdb.com/images/media/meals/sxxpst1468569714.jpg",
-"source": "http://www.ottolenghi.co.uk/recipes/meat/irish-stew-shop",
-"ingredients": [
-{
-"name": "whole wheat",
-"qty": 0.66,
-"unit": "lb"
-},
-{
-"name": "lamb loin chops",
-"qty": 4.4,
-"unit": "lb"
-},
-{
-"name": "olive oil",
-"qty": 0.5,
-"unit": "cup"
-},
-{
-"name": "shallots",
-"qty": 24.0,
-"unit": "each"
-},
-{
-"name": "carrots",
-"qty": 4.0,
-"unit": "each"
-},
-{
-"name": "turnips",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "celeriac",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "charlotte potatoes",
-"qty": 0.77,
-"unit": "lb"
-},
-{
-"name": "white wine",
-"qty": 0.62,
-"unit": "cup"
-},
-{
-"name": "caster sugar",
-"qty": 1.0,
-"unit": "tsp"
-},
-{
-"name": "fresh thyme",
-"qty": 4.0,
-"unit": "sprig"
-},
-{
-"name": "oregano",
-"qty": 4.0,
-"unit": "sprig"
-},
-{
-"name": "chicken stock",
-"qty": 1.88,
-"unit": "cup"
-}
-],
-"steps": [
-"Heat the oven to 180C/350F/gas mark 4. Drain and rinse the soaked wheat, put it in a medium pan with lots of water, bring to a boil and simmer for an hour, until cooked. Drain and set aside.",
-"Season the lamb with a teaspoon of salt and some black pepper. Put one tablespoon of oil in a large, deep sauté pan for which you have a lid; place on a medium-high heat. Add some of the lamb – don't overcrowd the pan – and sear for four minutes on all sides. Transfer to a bowl, and repeat with the remaining lamb, adding oil as needed.",
-"Lower the heat to medium and add a tablespoon of oil to the pan. Add the shallots and fry for four minutes, until caramelised. Tip these into the lamb bowl, and repeat with the remaining vegetables until they are all nice and brown, adding more oil as you need it.",
-"Once all the vegetables are seared and removed from the pan, add the wine along with the sugar, herbs, a teaspoon of salt and a good grind of black pepper. Boil on a high heat for about three minutes.",
-"Tip the lamb, vegetables and whole wheat back into the pot, and add the stock. Cover and boil for five minutes, then transfer to the oven for an hour and a half.",
-"Remove the stew from the oven and check the liquid; if there is a lot, remove the lid and boil for a few minutes."
-]
-},
-{
-"id": "chicken-chorizo-rice-pot",
-"name": "Chicken & chorizo rice pot",
-"meal": "dinner",
-"minutes": 50,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"chicken"
-],
-"cuisine": "Spanish",
-"image": "https://www.themealdb.com/images/media/meals/fk80jp1763280767.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/chicken-chorizo-rice-pot",
-"ingredients": [
-{
-"name": "oil",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "chicken",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "red pepper",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "garlic",
-"qty": 3.0,
-"unit": "clove"
-},
-{
-"name": "chorizo",
-"qty": 7.9,
-"unit": "oz"
-},
-{
-"name": "tomato puree",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "thyme",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "white wine",
-"qty": 0.62,
-"unit": "cup"
-},
-{
-"name": "chicken stock",
-"qty": 3.33,
-"unit": "cup"
-},
-{
-"name": "rice",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "parsley",
-"qty": 2.0,
-"unit": "tbsp"
-}
-],
-"steps": [
-"Heat the oil in a large flameproof casserole dish and brown the chicken pieces on all sides – you may have to do this in batches. Remove from the dish and put to one side.",
-"Lower the heat, add the onion and pepper, and gently cook for 10 mins until softened. Add the garlic and chorizo, and cook for a further 2 mins until the chorizo has released some of its oils into the dish. Stir in the tomato purée and cook for 1 min more.",
-"Return the chicken pieces to the dish along with the thyme, white wine and stock. Bring the liquid to a boil, cover the dish with a tight-fitting lid and lower the heat. Cook for 30 mins.",
-"Tip in the rice and stir everything together. Cover, set over a low heat and cook for a further 15 mins, or until the rice is cooked and has absorbed most of the cooking liquid. Remove from the heat and leave the dish to sit for 10 mins to absorb any remaining liquid. Season to taste and scatter with parsley to serve."
 ]
 },
 {
@@ -2001,7 +1556,7 @@
 "tags": [
 "chicken"
 ],
-"cuisine": "United States",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/kvbotn1581012881.jpg",
 "source": "https://www.themealdb.com/meal/52993",
 "ingredients": [
@@ -2064,130 +1619,6 @@
 "4. While veggies roast, pat chicken dry with paper towels; season all over with salt and pepper. Heat a drizzle of oil in a large pan over medium-high heat. Add chicken and cook until browned and cooked through, 5-6 minutes per side. (If chicken browns too quickly, reduce heat to medium.) Turn off heat; set chicken aside to rest. Wash out pan.",
 "5. Heat pan used for chicken over medium-high heat. Add a drizzle of oil and remaining garlic; cook until fragrant, 30 seconds. Stir in vinegar, honey, stock concentrate, and 1/4 cup water (1/3 cup for 4 servings). Simmer until thick and glossy, 2-3 minutes. Remove from heat and stir in 1 TBSP butter (2 TBSP for 4). Season with salt and pepper.",
 "6. Return chicken to pan and turn to coat in glaze. Divide chicken, broccoli, and potatoes between plates. Spoon any remaining glaze over chicken and serve."
-]
-},
-{
-"id": "jerk-chicken-with-rice-peas",
-"name": "Jerk chicken with rice & peas",
-"meal": "dinner",
-"minutes": 60,
-"methods": [],
-"servings": 4,
-"tags": [
-"chicken"
-],
-"cuisine": "Jamaican",
-"image": "https://www.themealdb.com/images/media/meals/tytyxu1515363282.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/2369635/jerk-chicken-with-rice-and-peas",
-"ingredients": [
-{
-"name": "chicken thighs",
-"qty": 12.0,
-"unit": "each"
-},
-{
-"name": "lime",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "spring onions",
-"qty": 1.0,
-"unit": "bunch"
-},
-{
-"name": "ginger",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "garlic",
-"qty": 3.0,
-"unit": "clove"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "red chilli",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "thyme",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "lime",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "soy sauce",
-"qty": 2.0,
-"unit": "tbsp"
-},
-{
-"name": "vegetable oil",
-"qty": 2.0,
-"unit": "tbsp"
-},
-{
-"name": "brown sugar",
-"qty": 3.0,
-"unit": "tbsp"
-},
-{
-"name": "allspice",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "basmati rice",
-"qty": 7.1,
-"unit": "oz"
-},
-{
-"name": "coconut milk",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "spring onions",
-"qty": 1.0,
-"unit": "bunch"
-},
-{
-"name": "thyme",
-"qty": 2.0,
-"unit": "sprig"
-},
-{
-"name": "garlic",
-"qty": 2.0,
-"unit": "clove"
-},
-{
-"name": "allspice",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "kidney beans",
-"qty": 1.76,
-"unit": "lb"
-}
-],
-"steps": [
-"To make the jerk marinade, combine all the ingredients in a food processor along with 1 tsp salt, and blend to a purée. If you’re having trouble getting it to blend, just keep turning off the blender, stirring the mixture, and trying again. Eventually it will start to blend up – don’t be tempted to add water, as you want a thick paste.",
-"Taste the jerk mixture for seasoning – it should taste pretty salty, but not unpleasantly, puckering salty. You can now throw in more chillies if it’s not spicy enough for you. If it tastes too salty and sour, try adding in a bit more brown sugar until the mixture tastes well balanced.",
-"Make a few slashes in the chicken thighs and pour the marinade over the meat, rubbing it into all the crevices. Cover and leave to marinate overnight in the fridge.",
-"If you want to barbecue your chicken, get the coals burning 1 hr or so before you’re ready to cook. Authentic jerked meats are not exactly grilled as we think of grilling, but sort of smoke-grilled. To get a more authentic jerk experience, add some wood chips to your barbecue, and cook your chicken over slow, indirect heat for 30 mins. To cook in the oven, heat to 180C/160C fan/gas 4. Put the chicken pieces in a roasting tin with the lime halves and cook for 45 mins until tender and cooked through.",
-"While the chicken is cooking, prepare the rice & peas. Rinse the rice in plenty of cold water, then tip it into a large saucepan with all the remaining ingredients except the kidney beans. Season with salt, add 300ml cold water and set over a high heat. Once the rice begins to boil, turn it down to a medium heat, cover and cook for 10 mins.",
-"Add the beans to the rice, then cover with a lid. Leave off the heat for 5 mins until all the liquid is absorbed. Squeeze the roasted lime over the chicken and serve with the rice & peas, and some hot sauce if you like it really spicy."
 ]
 },
 {
@@ -2258,7 +1689,7 @@
 "unit": "cup"
 },
 {
-"name": "scallions",
+"name": "green onions",
 "qty": 2.0,
 "unit": "each"
 },
@@ -2292,8 +1723,8 @@
 "Cook the vegetables:",
 "Swirl 1 tablespoon of oil into the wok over medium-high heat. Add the diced onions and cook them for 1 minute, until they start to soften. Mix in the minced garlic and ginger and cook until fragrant, about 30 seconds. Add the diced carrots and cook for 2 minutes, stirring frequently. Add 1/2 teaspoon salt and the peas, and stir to incorporate.",
 "Cook the rice:",
-"Add the rice to the wok or pan on top of the vegetables and stir to combine. Using the back of your spatula, smash any large chunks of rice to break them apart. Add the white and green parts of the sliced scallions (save the dark green parts) and five-spice powder. Stir to incorporate. If the rice starts to stick to the pan, stir in a little more oil.",
-"Drizzle the soy sauce and sesame oil over the rice and stir to incorporate. Stir in the cooked chicken, scrambled eggs, and the dark parts of the scallions. Stir briefly to bring it together, and cook for another 1 to 2 minutes.",
+"Add the rice to the wok or pan on top of the vegetables and stir to combine. Using the back of your spatula, smash any large chunks of rice to break them apart. Add the white and green parts of the sliced green onions (save the dark green parts) and five-spice powder. Stir to incorporate. If the rice starts to stick to the pan, stir in a little more oil.",
+"Drizzle the soy sauce and sesame oil over the rice and stir to incorporate. Stir in the cooked chicken, scrambled eggs, and the dark parts of the green onions. Stir briefly to bring it together, and cook for another 1 to 2 minutes.",
 "Serve:",
 "Taste, and add more soy sauce if necessary. Serve immediately."
 ]
@@ -2344,7 +1775,7 @@
 "unit": "lb"
 },
 {
-"name": "chilli powder",
+"name": "chili powder",
 "qty": 1.0,
 "unit": "tbsp"
 },
@@ -2359,7 +1790,7 @@
 "unit": "tbsp"
 },
 {
-"name": "spring onions",
+"name": "green onions",
 "qty": 4.0,
 "unit": "each"
 },
@@ -2380,127 +1811,10 @@
 }
 ],
 "steps": [
-"Combine the sake or rice wine, soy sauce, sesame oil and cornflour dissolved in water. Divide mixture in half.",
+"Combine the sake or rice wine, soy sauce, sesame oil and cornstarch dissolved in water. Divide mixture in half.",
 "In a glass dish or bowl, combine half of the sake mixture with the chicken pieces and toss to coat. Cover dish and place in refrigerator for about 30 minutes.",
-"In a medium frying pan, combine remaining sake mixture, chillies, vinegar and sugar. Mix together and add spring onion, garlic, water chestnuts and peanuts. Heat sauce slowly over medium heat until aromatic.",
-"Meanwhile, remove chicken from marinade and sauté in a large frying pan until juices run clear. When sauce is aromatic, add sautéed chicken and let simmer together until sauce thickens."
-]
-},
-{
-"id": "coq-au-vin",
-"name": "Coq au vin",
-"meal": "dinner",
-"minutes": 150,
-"methods": [
-"one-pot",
-"slow-cooker"
-],
-"servings": 4,
-"tags": [
-"chicken"
-],
-"cuisine": "France",
-"image": "https://www.themealdb.com/images/media/meals/qstyvs1505931190.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/1913655/coq-au-vin",
-"ingredients": [
-{
-"name": "olive oil",
-"qty": 1.5,
-"unit": "tbsp"
-},
-{
-"name": "bacon",
-"qty": 3.0,
-"unit": "slice"
-},
-{
-"name": "shallots",
-"qty": 12.0,
-"unit": "each"
-},
-{
-"name": "chicken legs",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "chicken thighs",
-"qty": 4.0,
-"unit": "each"
-},
-{
-"name": "chicken breasts",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "garlic",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "brandy",
-"qty": 3.0,
-"unit": "tbsp"
-},
-{
-"name": "red wine",
-"qty": 2.5,
-"unit": "cup"
-},
-{
-"name": "chicken stock",
-"qty": 0.62,
-"unit": "cup"
-},
-{
-"name": "tomato puree",
-"qty": 2.0,
-"unit": "tsp"
-},
-{
-"name": "thyme",
-"qty": 3.0,
-"unit": "sprig"
-},
-{
-"name": "rosemary",
-"qty": 2.0,
-"unit": "sprig"
-},
-{
-"name": "bay leaves",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "parsley",
-"qty": 1,
-"unit": "each"
-},
-{
-"name": "chestnut mushroom",
-"qty": 8.8,
-"unit": "oz"
-},
-{
-"name": "plain flour",
-"qty": 2.0,
-"unit": "tbsp"
-},
-{
-"name": "butter",
-"qty": 1.0,
-"unit": "tsp"
-}
-],
-"steps": [
-"Heat 1 tbsp of the oil in a large, heavy-based saucepan or flameproof dish. Tip in the bacon and fry until crisp. Remove and drain on kitchen paper. Add the shallots to the pan and fry, stirring or shaking the pan often, for 5-8 mins until well browned all over. Remove and set aside with the bacon.",
-"Pat the chicken pieces dry with kitchen paper. Pour the remaining oil into the pan, then fry half the chicken pieces, turning regularly, for 5-8 mins until well browned. Remove, then repeat with the remaining chicken. Remove and set aside.",
-"Scatter in the garlic and fry briefly, then, with the heat medium-high, pour in the brandy or Cognac, stirring the bottom of the pan to deglaze. The alcohol should sizzle and start to evaporate so there is not much left.",
-"Return the chicken legs and thighs to the pan along with any juices, then pour in a little of the wine, stirring the bottom of the pan again. Stir in the rest of the wine, the stock and tomato purée, drop in the bouquet garni, season with pepper and a pinch of salt, then return the bacon and shallots to the pan. Cover, lower the heat to a gentle simmer, add the chicken breasts and cook for 50 mins-1hr.",
-"Just before ready to serve, heat the oil for the mushrooms in a large non-stick frying pan. Add the mushrooms and fry over a high heat for a few mins until golden. Remove and keep warm.",
-"Lift the chicken, shallots and bacon from the pan and transfer to a warmed serving dish. Remove the bouquet garni. To make the thickener, mix the flour, olive oil and butter in a small bowl using the back of a teaspoon. Bring the wine mixture to a gentle boil, then gradually drop in small pieces of the thickener, whisking each piece in using a wire whisk. Simmer for 1-2 mins. Scatter the mushrooms over the chicken, then pour over the wine sauce. Garnish with chopped parsley."
+"In a medium skillet, combine remaining sake mixture, chiles, vinegar and sugar. Mix together and add green onions, garlic, water chestnuts and peanuts. Heat sauce slowly over medium heat until aromatic.",
+"Meanwhile, remove chicken from marinade and sauté in a large skillet until juices run clear. When sauce is aromatic, add sautéed chicken and let simmer together until sauce thickens."
 ]
 },
 {
@@ -2554,9 +1868,9 @@
 "Beat the 3 large eggs in a medium bowl and season with a little freshly grated black pepper. Set everything aside.",
 "Add 1 tsp salt to the boiling water, add 350g spaghetti and when the water comes back to the boil, cook at a constant simmer, covered, for 10 minutes or until al dente (just cooked).",
 "Squash 2 peeled plump garlic cloves with the blade of a knife, just to bruise it.",
-"While the spaghetti is cooking, fry the pancetta with the garlic. Drop 50g unsalted butter into a large frying pan or wok and, as soon as the butter has melted, tip in the pancetta and garlic.",
+"While the spaghetti is cooking, fry the pancetta with the garlic. Drop 50g unsalted butter into a large skillet or wok and, as soon as the butter has melted, tip in the pancetta and garlic.",
 "Leave to cook on a medium heat for about 5 minutes, stirring often, until the pancetta is golden and crisp. The garlic has now imparted its flavour, so take it out with a slotted spoon and discard.",
-"Keep the heat under the pancetta on low. When the pasta is ready, lift it from the water with a pasta fork or tongs and put it in the frying pan with the pancetta. Don’t worry if a little water drops in the pan as well (you want this to happen) and don’t throw the pasta water away yet.",
+"Keep the heat under the pancetta on low. When the pasta is ready, lift it from the water with a pasta fork or tongs and put it in the skillet with the pancetta. Don’t worry if a little water drops in the pan as well (you want this to happen) and don’t throw the pasta water away yet.",
 "Mix most of the cheese in with the eggs, keeping a small handful back for sprinkling over later.",
 "Take the pan of spaghetti and pancetta off the heat. Now quickly pour in the eggs and cheese. Using the tongs or a long fork, lift up the spaghetti so it mixes easily with the egg mixture, which thickens but doesn’t scramble, and everything is coated.",
 "Add extra pasta cooking water to keep it saucy (several tablespoons should do it). You don’t want it wet, just moist. Season with a little salt, if needed.",
@@ -2606,12 +1920,12 @@
 "unit": "clove"
 },
 {
-"name": "minced beef",
+"name": "ground beef",
 "qty": 1.1,
 "unit": "lb"
 },
 {
-"name": "tomato puree",
+"name": "tomato paste",
 "qty": 1.0,
 "unit": "tbsp"
 },
@@ -2653,9 +1967,9 @@
 ],
 "steps": [
 "Heat the oil in a large saucepan. Use kitchen scissors to snip the bacon into small pieces, or use a sharp knife to chop it on a chopping board. Add the bacon to the pan and cook for just a few mins until starting to turn golden. Add the onion, celery and carrot, and cook over a medium heat for 5 mins, stirring occasionally, until softened.",
-"Add the garlic and cook for 1 min, then tip in the mince and cook, stirring and breaking it up with a wooden spoon, for about 6 mins until browned all over.",
+"Add the garlic and cook for 1 min, then tip in the ground beef and cook, stirring and breaking it up with a wooden spoon, for about 6 mins until browned all over.",
 "Stir in the tomato purée and cook for 1 min, mixing in well with the beef and vegetables. Tip in the chopped tomatoes. Fill each can half full with water to rinse out any tomatoes left in the can, and add to the pan. Add the honey and season to taste. Simmer for 20 mins.",
-"Heat oven to 200C/180C fan/gas 6. To assemble the lasagne, ladle a little of the ragu sauce into the bottom of the roasting tin or casserole dish, spreading the sauce all over the base. Place 2 sheets of lasagne on top of the sauce overlapping to make it fit, then repeat with more sauce and another layer of pasta. Repeat with a further 2 layers of sauce and pasta, finishing with a layer of pasta.",
+"Heat oven to 390°F. To assemble the lasagne, ladle a little of the ragu sauce into the bottom of the roasting can or casserole dish, spreading the sauce all over the base. Place 2 sheets of lasagne on top of the sauce overlapping to make it fit, then repeat with more sauce and another layer of pasta. Repeat with a further 2 layers of sauce and pasta, finishing with a layer of pasta.",
 "Put the crème fraîche in a bowl and mix with 2 tbsp water to loosen it and make a smooth pourable sauce. Pour this over the top of the pasta, then top with the mozzarella. Sprinkle Parmesan over the top and bake for 25–30 mins until golden and bubbling. Serve scattered with basil, if you like."
 ]
 },
@@ -2707,74 +2021,6 @@
 ]
 },
 {
-"id": "spanish-rice-prawn-one-pot",
-"name": "Spanish rice & prawn one-pot",
-"meal": "dinner",
-"minutes": 35,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"fish",
-"pescatarian"
-],
-"cuisine": "Spanish",
-"image": "https://www.themealdb.com/images/media/meals/sl6vqv1763335988.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/spanish-rice-prawn-one-pot",
-"ingredients": [
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "red pepper",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "green pepper",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "chorizo",
-"qty": 1.8,
-"unit": "oz"
-},
-{
-"name": "garlic",
-"qty": 2.0,
-"unit": "clove"
-},
-{
-"name": "olive oil",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "basmati rice",
-"qty": 8.8,
-"unit": "oz"
-},
-{
-"name": "tinned tomatos",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "prawns",
-"qty": 7.1,
-"unit": "oz"
-}
-],
-"steps": [
-"Boil the kettle. In a non-stick frying or shallow pan with a lid, fry the onion, peppers, chorizo and garlic in the oil over a high heat for 3 mins. Stir in the rice and chopped tomatoes with 500ml boiling water, cover, then cook over a high heat for 12 mins.",
-"Uncover, then stir – the rice should be almost tender. Stir in the prawns, with a splash more water if the rice is looking dry, then cook for another min until the prawns are just pink and rice tender."
-]
-},
-{
 "id": "pad-thai",
 "name": "Pad Thai",
 "meal": "dinner",
@@ -2820,12 +2066,12 @@
 "unit": "tbsp"
 },
 {
-"name": "tiger prawns",
+"name": "tiger shrimp",
 "qty": 7.1,
 "unit": "oz"
 },
 {
-"name": "spring onions",
+"name": "green onions",
 "qty": 4.0,
 "unit": "each"
 },
@@ -2850,7 +2096,7 @@
 "unit": "each"
 },
 {
-"name": "sweet chilli sauce",
+"name": "sweet chile sauce",
 "qty": 1,
 "unit": "each"
 }
@@ -2858,86 +2104,8 @@
 "steps": [
 "Put the noodles in a large heatproof bowl, pour boiling water over them and leave for 4 minutes, then drain and refresh under cold running water.",
 "Put the lime juice, cayenne, sugar and fish sauce in a bowl and mix well. Have all the other ingredients ready by the cooker.",
-"Heat the oil and fry the prawns until warmed through. Add the spring onions and noodles and toss around. Tip in the lime juice mixture, then stir in the beansprouts and half the peanuts and coriander. Cook for 1 minute until everything is heated through.",
-"Pile into a large dish, scatter with the rest of the peanuts and coriander, and serve with lime wedges and sweet chilli sauce."
-]
-},
-{
-"id": "kidney-bean-curry",
-"name": "Kidney Bean Curry",
-"meal": "dinner",
-"minutes": 30,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"vegetarian"
-],
-"cuisine": "India",
-"image": "https://www.themealdb.com/images/media/meals/sywrsu1511463066.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/kidney-bean-curry",
-"ingredients": [
-{
-"name": "vegetable oil",
-"qty": 1.0,
-"unit": "tbsp"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "garlic",
-"qty": 2.0,
-"unit": "clove"
-},
-{
-"name": "ginger",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "coriander",
-"qty": 1.0,
-"unit": "packet"
-},
-{
-"name": "cumin",
-"qty": 1.0,
-"unit": "tsp"
-},
-{
-"name": "paprika",
-"qty": 1.0,
-"unit": "tsp"
-},
-{
-"name": "garam masala",
-"qty": 2.0,
-"unit": "tsp"
-},
-{
-"name": "chopped tomatoes",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "kidney beans",
-"qty": 0.88,
-"unit": "lb"
-},
-{
-"name": "basmati rice",
-"qty": 1,
-"unit": "each"
-}
-],
-"steps": [
-"Heat the oil in a large frying pan over a low-medium heat. Add the onion and a pinch of salt and cook slowly, stirring occasionally, until softened and just starting to colour. Add the garlic, ginger and coriander stalks and cook for a further 2 mins, until fragrant.",
-"Add the spices to the pan and cook for another 1 min, by which point everything should smell aromatic. Tip in the chopped tomatoes and kidney beans in their water, then bring to the boil.",
-"Turn down the heat and simmer for 15 mins until the curry is nice and thick. Season to taste, then serve with the basmati rice and the coriander leaves."
+"Heat the oil and fry the shrimp until warmed through. Add the green onions and noodles and toss around. Tip in the lime juice mixture, then stir in the beansprouts and half the peanuts and coriander. Cook for 1 minute until everything is heated through.",
+"Pile into a large dish, scatter with the rest of the peanuts and coriander, and serve with lime wedges and sweet chile sauce."
 ]
 },
 {
@@ -2953,7 +2121,7 @@
 "tags": [
 "vegetarian"
 ],
-"cuisine": "British",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/uwxqwy1483389553.jpg",
 "source": "http://www.wholeheartedeats.com/2016/11/smoky-lentil-chili-squash/",
 "ingredients": [
@@ -3056,9 +2224,9 @@
 }
 ],
 "steps": [
-"Begin by roasting the squash. Slice it into thin crescents and drizzle with a little oil and sprinkle with sea salt. I added a fresh little sage I had in the fridge, but it’s unnecessary. Roast the squash a 205 C (400 F) for 20-30 minutes, flipping halfway through, until soft and golden. Let cool and chop into cubes.",
+"Begin by roasting the squash. Slice it into thin crescents and drizzle with a little oil and sprinkle with sea salt. I added a fresh little sage I had in the fridge, but it’s unnecessary. Roast the squash a 400°F (400 F) for 20-30 minutes, flipping halfway through, until soft and golden. Let cool and chop into cubes.",
 "Meanwhile, rinse the lentils and cover them with water. Bring them to the boil then turn down to a simmer and let cook (uncovered) for 20-30 minutes, or until tender. Drain and set aside.",
-"While the lentils are cooking heat the 1 Tbsp. of oil on low in a medium pot. Add the onions and leeks and sauté for 5 or so minutes, or until they begin to soften. Add the garlic next along with the cumin and coriander, cooking for a few more minutes. Add the remaining spices – paprika, cinnamon, chilli, cocoa, Worcestershire sauce, salt, and oregano. Next add the can of tomatoes, the water or stock, and carrots. Let simmer, covered, for 20 minutes or until the veg is tender and the mixture has thickened up. You’ll need to check on the pot periodically for a stir and a top of of liquid if needed.",
+"While the lentils are cooking heat the 1 Tbsp. of oil on low in a medium pot. Add the onions and leeks and sauté for 5 or so minutes, or until they begin to soften. Add the garlic next along with the cumin and coriander, cooking for a few more minutes. Add the remaining spices – paprika, cinnamon, chile, cocoa, Worcestershire sauce, salt, and oregano. Next add the can of tomatoes, the water or stock, and carrots. Let simmer, covered, for 20 minutes or until the veg is tender and the mixture has thickened up. You’ll need to check on the pot periodically for a stir and a top of of liquid if needed.",
 "Add the lentils and chopped roasted squash. Let cook for 10 more minutes to heat through.",
 "Serve with sliced jalapeno, lime wedges, cilantro, green onions, and cashew sour cream.",
 "SIMPLE CASHEW SOUR CREAM",
@@ -3150,83 +2318,9 @@
 ],
 "steps": [
 "Put the potatoes in a pan of boiling water and cook for 5 minutes. Throw in the beans and cook for a further 3 minutes, by which time both should be just tender but not too soft. Drain and put to one side.",
-"In a wok or large frying pan, heat the oil until very hot, then drop in the garlic and cook until golden, this should take only a few seconds. Don’t let it go very dark or it will spoil the taste. Spoon in the curry paste and stir it around for a few seconds to begin to cook the spices and release all the flavours. Next, pour in the coconut milk and let it come to a bubble.",
+"In a wok or large skillet, heat the oil until very hot, then drop in the garlic and cook until golden, this should take only a few seconds. Don’t let it go very dark or it will spoil the taste. Spoon in the curry paste and stir it around for a few seconds to begin to cook the spices and release all the flavours. Next, pour in the coconut milk and let it come to a bubble.",
 "Stir in the fish sauce and sugar, then the pieces of chicken. Turn the heat down to a simmer and cook, covered, for about 8 minutes until the chicken is cooked.",
 "Tip in the potatoes and beans and let them warm through in the hot coconut milk, then add a lovely citrussy flavour by stirring in the shredded lime leaves (or lime zest). The basil leaves go in next, but only leave them briefly on the heat or they will quickly lose their brightness. Scatter with the lime garnish and serve immediately with boiled rice."
-]
-},
-{
-"id": "ratatouille",
-"name": "Ratatouille",
-"meal": "dinner",
-"minutes": 60,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"vegetarian"
-],
-"cuisine": "France",
-"image": "https://www.themealdb.com/images/media/meals/wrpwuu1511786491.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/2903/ratatouille",
-"ingredients": [
-{
-"name": "aubergine",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "courgettes",
-"qty": 4.0,
-"unit": "each"
-},
-{
-"name": "yellow pepper",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "tomato",
-"qty": 4.0,
-"unit": "each"
-},
-{
-"name": "olive oil",
-"qty": 5.0,
-"unit": "tbsp"
-},
-{
-"name": "basil",
-"qty": 1,
-"unit": "each"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "garlic clove",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "red wine vinegar",
-"qty": 1.0,
-"unit": "tsp"
-},
-{
-"name": "sugar",
-"qty": 1.0,
-"unit": "tsp"
-}
-],
-"steps": [
-"Cut the aubergines in half lengthways. Place them on the board, cut side down, slice in half lengthways again and then across into 1.5cm chunks. Cut off the courgettes ends, then across into 1.5cm slices. Peel the peppers from stalk to bottom. Hold upright, cut around the stalk, then cut into 3 pieces. Cut away any membrane, then chop into bite-size chunks.",
-"Score a small cross on the base of each tomato, then put them into a heatproof bowl. Pour boiling water over the tomatoes, leave for 20 secs, then remove. Pour the water away, replace the tomatoes and cover with cold water. Leave to cool, then peel the skin away. Quarter the tomatoes, scrape away the seeds with a spoon, then roughly chop the flesh.",
-"Set a sauté pan over medium heat and when hot, pour in 2 tbsp olive oil. Brown the aubergines for 5 mins on each side until the pieces are soft. Set them aside and fry the courgettes in another tbsp oil for 5 mins, until golden on both sides. Repeat with the peppers. Don’t overcook the vegetables at this stage, as they have some more cooking left in the next step.",
-"Tear up the basil leaves and set aside. Cook the onion in the pan for 5 mins. Add the garlic and fry for a further min. Stir in the vinegar and sugar, then tip in the tomatoes and half the basil. Return the vegetables to the pan with some salt and pepper and cook for 5 mins. Serve with basil."
 ]
 },
 {
@@ -3239,7 +2333,7 @@
 "tags": [
 "pork"
 ],
-"cuisine": "United States",
+"cuisine": "American",
 "image": "https://www.themealdb.com/images/media/meals/h3ijwo1581013377.jpg",
 "source": "https://www.themealdb.com/meal/52994",
 "ingredients": [
@@ -3362,7 +2456,7 @@
 "unit": "oz"
 },
 {
-"name": "tomato puree",
+"name": "tomato paste",
 "qty": 1.1,
 "unit": "oz"
 },
@@ -3387,200 +2481,11 @@
 "5. Put the remaining starch in a bowl. Add some water and vinegar to make a starchy sauce.",
 "Sweet and Sour Pork",
 "Cooking Instructions",
-"1. Pour the cooking oil into a wok and heat to 190°C (375°F). Add the marinated pork strips and fry them until they turn brown. Remove the cooked pork from the wok and place on a plate.",
+"1. Pour the cooking oil into a wok and heat to 375°F (375°F). Add the marinated pork strips and fry them until they turn brown. Remove the cooked pork from the wok and place on a plate.",
 "2. Leave some oil in the wok. Put the tomato sauce and white sugar into the wok, and heat until the oil and sauce are fully combined.",
 "3. Add some water to the wok and thoroughly heat the sweet and sour sauce before adding the pork strips to it.",
 "4. Pour in the starchy sauce. Stir-fry all the ingredients until the pork and sauce are thoroughly mixed together.",
 "5. Serve on a plate and add some coriander for decoration."
-]
-},
-{
-"id": "slow-cooked-wadadli-spiced-cubano-pork-b",
-"name": "Slow-cooked, Wadadli-spiced Cubano pork belly",
-"meal": "dinner",
-"minutes": 300,
-"methods": [
-"slow-cooker"
-],
-"servings": 4,
-"tags": [
-"pork"
-],
-"cuisine": null,
-"image": "https://www.themealdb.com/images/media/meals/t1hg8s1780087329.jpg",
-"source": "https://www.theguardian.com/food/2020/jul/04/andi-oliver-antiguan-feast-recipes-slow-cooked-pork-belly-corn-chilli-lime-mango-chow-spiced-bread-butter-pudding",
-"ingredients": [
-{
-"name": "olive oil",
-"qty": 0.73,
-"unit": "cup"
-},
-{
-"name": "coriander",
-"qty": 4.0,
-"unit": "tbsp"
-},
-{
-"name": "parsley",
-"qty": 4.0,
-"unit": "tbsp"
-},
-{
-"name": "oregano",
-"qty": 6.0,
-"unit": "tbsp"
-},
-{
-"name": "mint",
-"qty": 6.0,
-"unit": "tbsp"
-},
-{
-"name": "red chilli",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "green chilli",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "orange",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "lime",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "grapefruit",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "garlic",
-"qty": 1.4,
-"unit": "oz"
-},
-{
-"name": "ground cumin",
-"qty": 3.0,
-"unit": "tsp"
-},
-{
-"name": "ground allspice",
-"qty": 2.0,
-"unit": "tbsp"
-},
-{
-"name": "salt",
-"qty": 1,
-"unit": "each",
-"staple": true
-},
-{
-"name": "black pepper",
-"qty": 1,
-"unit": "each",
-"staple": true
-}
-],
-"steps": [
-"Blitz all the marinade ingredients in a food processor or with a hand blender. Lay the pork in a large dish, pour over the marinade, then turn the meat in the mixture, rubbing in the marinade all over and making sure every bit of the belly is coated. Cover the dish and leave overnight in the fridge.",
-"The next day, heat the oven to 140C (120C fan)/275F/gas 1. Lift the meat out of its marinade (don’t wipe off any that sticks to the joint, though; just leave most of the marinade behind in the dish) and transfer to a large roasting dish. Cover with foil, slip into the oven and roast for four and a half hours – every now and then (say, three or four times over the whole cooking period), take the dish out of the oven, lift off the foil lid and spoon the juices from the bottom of the dish over the meat. Return the foil lid, then put back in the oven.",
-"After the time is up, remove the foil, turn up the heat to 180C (160C fan)/350F/gas 4 and give the pork a final blast – after 15-20 minutes, the top will take on a lovely colour and the meat should be yielding and soft enough to cut with a spoon.",
-"To make crackling shards to serve with the meat, heat the oven to 200C (180C fan)/390F/gas 6 and line a roasting tray with baking paper. Lightly score the skin from the pork belly with a sharp knife, then rub it with a three or four fat pinches of salt – I also like to add a few caraway, cumin or fennel seeds at this point (use anything that takes your fancy). Cut the skin into long strips and lay these fat side down on the lined tray (you can, of course, leave it whole, but I think its pleasing to dress the plate with long, golden shards of crackling). Lay a second sheet of baking paper on top of the skin, then put a second baking tray of the same size on top, and roast for 45 minutes to an hour (if by this point the crackling has not gone crisp, just put it back in the oven and carry on roasting it until it has).",
-"Cut or pull the pork apart, top with finely chopped coriander and flat-leaf parsley and shards of crackling, if you have made them, and serve at once"
-]
-},
-{
-"id": "chickpea-chorizo-spinach-stew",
-"name": "Chickpea, chorizo & spinach stew",
-"meal": "dinner",
-"minutes": 30,
-"methods": [
-"one-pot"
-],
-"servings": 4,
-"tags": [
-"pork"
-],
-"cuisine": "Spanish",
-"image": "https://www.themealdb.com/images/media/meals/xvnx8j1763287209.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/chickpea-chorizo-spinach-stew",
-"ingredients": [
-{
-"name": "extra virgin olive oil",
-"qty": 4.0,
-"unit": "tbsp"
-},
-{
-"name": "onion",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "carrots",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "celery",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "thyme",
-"qty": 3.0,
-"unit": "each"
-},
-{
-"name": "bay leaves",
-"qty": 2.0,
-"unit": "each"
-},
-{
-"name": "garlic",
-"qty": 2.0,
-"unit": "clove"
-},
-{
-"name": "chorizo",
-"qty": 7.1,
-"unit": "oz"
-},
-{
-"name": "cinnamon",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "paprika",
-"qty": 1.0,
-"unit": "tsp"
-},
-{
-"name": "chickpeas",
-"qty": 1.76,
-"unit": "lb"
-},
-{
-"name": "sherry vinegar",
-"qty": 2.0,
-"unit": "tbsp"
-},
-{
-"name": "spinach",
-"qty": 0.88,
-"unit": "lb"
-}
-],
-"steps": [
-"Heat the oil in a large pan, then gently fry the onion for 3-4 mins until it begins to soften. Stir in the carrot, celery, thyme and bay leaves. Season, then cook for 2-3 mins, stirring occasionally. Add the garlic, chorizo, cinnamon and smoked paprika. Gently fry until the vegetables soften and the chorizo starts to release its oils and crisp up.",
-"Stir in the chickpeas, vinegar and 150ml water, then bring to a simmer for 1-2 mins until the chickpeas have heated up. Add the spinach, then stir through the chickpeas until it wilts a little. Remove from the heat, season to taste, then serve warm with crusty bread."
 ]
 },
 {
@@ -3636,46 +2541,33 @@
 ]
 },
 {
-"id": "massaman-beef-curry",
-"name": "Massaman Beef curry",
-"meal": "dinner",
-"minutes": 150,
+"id": "clam-chowder",
+"name": "Clam chowder",
+"meal": "lunch",
+"minutes": 45,
 "methods": [
-"one-pot",
-"slow-cooker"
+"one-pot"
 ],
 "servings": 4,
-"tags": [
-"beef"
-],
-"cuisine": "Thai",
-"image": "https://www.themealdb.com/images/media/meals/tvttqv1504640475.jpg",
-"source": "https://www.bbcgoodfood.com/recipes/420631/beef-massaman-curry",
+"tags": [],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/rvtvuw1511190488.jpg",
+"source": "https://www.bbcgoodfood.com/recipes/clam-chowder",
 "ingredients": [
 {
-"name": "peanuts",
-"qty": 3.0,
+"name": "clams",
+"qty": 3.3,
+"unit": "lb"
+},
+{
+"name": "butter",
+"qty": 1.8,
 "unit": "oz"
 },
 {
-"name": "coconut cream",
-"qty": 1.67,
-"unit": "cup"
-},
-{
-"name": "massaman curry paste",
-"qty": 4.0,
-"unit": "tbsp"
-},
-{
-"name": "beef",
-"qty": 1.32,
-"unit": "lb"
-},
-{
-"name": "potatoes",
-"qty": 0.99,
-"unit": "lb"
+"name": "bacon",
+"qty": 5.3,
+"unit": "oz"
 },
 {
 "name": "onion",
@@ -3683,52 +2575,170 @@
 "unit": "each"
 },
 {
-"name": "lime",
-"qty": 4.0,
-"unit": "leaf"
+"name": "thyme",
+"qty": 1,
+"unit": "each"
 },
 {
-"name": "cinnamon stick",
+"name": "bay leaf",
 "qty": 1.0,
 "unit": "each"
 },
 {
-"name": "tamarind paste",
+"name": "all-purpose flour",
 "qty": 1.0,
 "unit": "tbsp"
 },
 {
-"name": "brown sugar",
-"qty": 1.0,
-"unit": "tbsp"
+"name": "milk",
+"qty": 0.62,
+"unit": "cup"
 },
 {
-"name": "fish sauce",
-"qty": 1.0,
-"unit": "tbsp"
+"name": "heavy cream",
+"qty": 0.62,
+"unit": "cup"
 },
 {
-"name": "chilli",
-"qty": 1.0,
+"name": "potatoes",
+"qty": 2.0,
 "unit": "each"
 },
 {
-"name": "jasmine rice",
+"name": "parsley",
 "qty": 1,
 "unit": "each"
 }
 ],
 "steps": [
-"Heat oven to 200C/180C fan/gas 6, then roast the peanuts on a baking tray for 5 mins until golden brown. When cool enough to handle, roughly chop. Reduce oven to 180C/160C fan/gas 4.",
-"Heat 2 tbsp coconut cream in a large casserole dish with a lid. Add the curry paste and fry for 1 min, then stir in the beef and fry until well coated and sealed. Stir in the rest of the coconut with half a can of water, the potatoes, onion, lime leaves, cinnamon, tamarind, sugar, fish sauce and most of the peanuts. Bring to a simmer, then cover and cook for 2 hrs in the oven until the beef is tender.",
-"Sprinkle with sliced chilli and the remaining peanuts, then serve straight from the dish with jasmine rice."
+"Rinse the clams in several changes of cold water and drain well. Tip the clams into a large pan with 500ml of water. Cover, bring to the boil and simmer for 2 mins until the clams have just opened. Tip the contents of the pan into a colander over a bowl to catch the clam stock. When cool enough to handle, remove the clams from their shells – reserving a handful of empty shells for presentation if you want. Strain the clam stock into a jug, leaving any grit in the bottom of the bowl. You should have around 800ml stock.",
+"Heat the butter in the same pan and sizzle the bacon for 3-4 mins until it starts to brown. Stir in the onion, thyme and bay and cook everything gently for 10 mins until the onion is soft and golden. Scatter over the flour and stir in to make a sandy paste, cook for 2 mins more, then gradually stir in the clam stock then the milk and the cream.",
+"Throw in the potatoes, bring everything to a simmer and leave to bubble away gently for 10 mins or until the potatoes are cooked. Use a fork to crush a few of the potato chunks against the side of the pan to help thicken – you still want lots of defined chunks though. Stir through the clam meat and the few clam shells, if you've gone down that route, and simmer for a minute to reheat. Season with plenty of black pepper and a little salt, if needed, then stir through the parsley just before ladling into bowls or hollowed-out crusty rolls."
 ]
 },
 {
-"id": "black-beans-hotpot",
-"name": "Black Beans Hotpot",
-"meal": "dinner",
-"minutes": 45,
+"id": "grilled-mac-and-cheese-sandwich",
+"name": "Grilled Mac and Cheese Sandwich",
+"meal": "lunch",
+"minutes": 30,
+"methods": [],
+"servings": 4,
+"tags": [
+"vegetarian"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg",
+"source": "https://leitesculinaria.com/103647/recipes-grilled-mac-and-cheese-sandwich.html",
+"ingredients": [
+{
+"name": "macaroni",
+"qty": 8.0,
+"unit": "each"
+},
+{
+"name": "all-purpose flour",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "mustard powder",
+"qty": 3.0,
+"unit": "each"
+},
+{
+"name": "garlic powder",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "kosher salt",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "black pepper",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "cayenne pepper",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "butter",
+"qty": 6.0,
+"unit": "tbsp"
+},
+{
+"name": "whole milk",
+"qty": 1.5,
+"unit": "cup"
+},
+{
+"name": "heavy cream",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "monterey jack cheese",
+"qty": 1.0,
+"unit": "lb"
+},
+{
+"name": "butter",
+"qty": 4.0,
+"unit": "tbsp"
+},
+{
+"name": "garlic powder",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "bread",
+"qty": 16.0,
+"unit": "slice"
+},
+{
+"name": "cheddar cheese",
+"qty": 8.0,
+"unit": "slice"
+},
+{
+"name": "colby jack cheese",
+"qty": 8.0,
+"unit": "slice"
+},
+{
+"name": "butter",
+"qty": 4.0,
+"unit": "tbsp"
+}
+],
+"steps": [
+"Make the mac and cheese",
+"1. Bring a medium saucepan of generously salted water (you want it to taste like seawater) to a boil. Add the pasta and cook, stirring occasionally, until al dente, 8 to 10 minutes, or according to the package directions. The pasta should be tender but still chewy.",
+"2. While the pasta is cooking, in a small bowl, whisk together the flour, mustard powder, garlic powder, salt, black pepper, and cayenne pepper.",
+"3. Drain the pasta in a colander. Place the empty pasta pan (no need to wash it) over low heat and add the butter. When the butter has melted, whisk in the flour mixture and continue to cook, whisking frequently, until the mixture is beginning to brown and has a pleasant, nutty aroma, about 1 minute. Watch carefully so it does not scorch on the bottom of the pan.",
+"4. Slowly whisk the milk and cream into the flour mixture until everything is really well combined. Cook, whisking constantly, until the sauce is heated through and just begins to thicken, about 2 minutes. Remove from the heat. Gradually add the cheese while stirring constantly with a wooden spoon or silicone spatula and keep stirring until the cheese has melted into the sauce. Then stir in the drained cooked pasta.",
+"5. Line a 9-by-13-inch (23-by-33-centimeter) rimmed baking sheet with parchment paper or aluminum foil. Coat the paper or foil with nonstick cooking spray or slick it with butter. Pour the warm mac and cheese onto the prepared baking sheet and spread it evenly with a spatula. Coat another piece of parchment paper with cooking spray or butter and place it, oiled or buttered side down, directly on the surface of the mac and cheese. Refrigerate until cool and firm, about 1 hour.",
+"Make the grilled cheese",
+"6. Heat a large cast-iron or nonstick skillet over medium-low heat.",
+"7. In a small bowl, stir together the 4 tablespoons (55 grams) butter and garlic powder until well blended.",
+"8. Remove the mac and cheese from the refrigerator and peel off the top layer of parchment paper. Carefully cut into 8 equal pieces. Each piece will make 1 grilled mac and cheese sandwich. (You can stash each individual portion in a double layer of resealable plastic bags and refrigerate for up to 3 days or freeze it for up to 1 month.)",
+"9. Spread 3/4 teaspoon garlic butter on one side of each bread slice. Place half of the slices, buttered-side down, on a clean cutting board. Top each with one slice of Cheddar, then 1 piece of the mac and cheese. (Transfer from the baking sheet by scooting your hand or a spatula under each piece of mac and cheese and then flipping it over onto a sandwich.) Place 1 slice of Jack on top of each. Finish with the remaining bread slices, buttered-side up.",
+"10. Using a wide spatula, place as many sandwiches in the pan as will fit without crowding it. Cover and cook until the bottoms are nicely browned, about 4 minutes. Turn and cook until the second sides are browned, the cheese is melted, and the mac and cheese is heated through, about 4 minutes more.",
+"11. Repeat with the remaining ingredients. Cut the sandwiches in half, if desired, and serve."
+]
+},
+{
+"id": "creamy-tomato-soup",
+"name": "Creamy Tomato Soup",
+"meal": "lunch",
+"minutes": 35,
 "methods": [
 "one-pot"
 ],
@@ -3736,14 +2746,545 @@
 "tags": [
 "vegetarian"
 ],
-"cuisine": null,
-"image": "https://www.themealdb.com/images/media/meals/81ahfr1784394567.jpg",
-"source": "https://www.recipesfromcostarica.com/recipes",
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/stpuws1511191310.jpg",
+"source": "https://www.bbcgoodfood.com/recipes/2604646/creamy-tomato-soup",
 "ingredients": [
 {
-"name": "black beans",
-"qty": 0.88,
+"name": "olive oil",
+"qty": 3.0,
+"unit": "tbsp"
+},
+{
+"name": "onions",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "celery",
+"qty": 2.0,
+"unit": "stick"
+},
+{
+"name": "carrots",
+"qty": 0.66,
 "unit": "lb"
+},
+{
+"name": "potatoes",
+"qty": 1.1,
+"unit": "lb"
+},
+{
+"name": "bay leaf",
+"qty": 4.0,
+"unit": "each"
+},
+{
+"name": "tomato paste",
+"qty": 5.0,
+"unit": "tbsp"
+},
+{
+"name": "sugar",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "white vinegar",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "chopped tomatoes",
+"qty": 3.3,
+"unit": "lb"
+},
+{
+"name": "tomato paste",
+"qty": 1.1,
+"unit": "lb"
+},
+{
+"name": "vegetable bouillon cubes",
+"qty": 3.0,
+"unit": "each"
+},
+{
+"name": "whole milk",
+"qty": 1.67,
+"unit": "cup"
+}
+],
+"steps": [
+"Put the oil, onions, celery, carrots, potatoes and bay leaves in a big casserole dish, or two saucepans. Fry gently until the onions are softened – about 10-15 mins. Fill the kettle and boil it.",
+"Stir in the tomato purée, sugar, vinegar, chopped tomatoes and tomato paste, then crumble in the bouillon cubes. Add 1 litre boiling water and bring to a simmer. Cover and simmer for 15 mins until the potato is tender, then remove the bay leaves. Purée with a stick blender (or ladle into a blender in batches) until very smooth. Season to taste and add a pinch more sugar if it needs it. The soup can now be cooled and chilled for up to 2 days, or frozen for up to 3 months.",
+"To serve, reheat the soup, stirring in the milk – try not to let it boil. Serve in small bowls with cheesy sausage rolls."
+]
+},
+{
+"id": "chicken-salad-with-mushrooms-and-bacon",
+"name": "Chicken Salad With Mushrooms and Bacon",
+"meal": "lunch",
+"minutes": 25,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/t5rgav1784659936.jpg",
+"source": "https://denmark.dk/people-and-culture/recipes/chicken-salad/",
+"ingredients": [
+{
+"name": "chicken breast",
+"qty": 0.66,
+"unit": "lb"
+},
+{
+"name": "shallots",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "mayonnaise",
+"qty": 3.0,
+"unit": "tbsp"
+},
+{
+"name": "creme fraiche",
+"qty": 4.0,
+"unit": "tbsp"
+},
+{
+"name": "dijon mustard",
+"qty": 3.0,
+"unit": "tsp"
+},
+{
+"name": "apple cider vinegar",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "bacon",
+"qty": 3.5,
+"unit": "oz"
+},
+{
+"name": "mushrooms",
+"qty": 8.8,
+"unit": "oz"
+},
+{
+"name": "parsley",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+}
+],
+"steps": [
+"Place chicken breast in a saucepan and cover with water. Bring to a boil, add 1 tsp salt and simmer for approximately 15 minutes. Allow chicken to cool and then shred meat with two forks.",
+"Finely chop shallot/red onion.",
+"Stir mayonnaise, crème fraîche, Dijon mustard and apple cider vinegar to combine. Season with salt, pepper and extra Dijon mustard to taste. Combine with onion and chicken.",
+"Fry bacon until crisp and transfer to plate lined with paper towels.",
+"Rinse mushrooms, slice and fry in the same pan as bacon until golden (approximately 5 minutes). Season with a bit of salt and pepper.",
+"Arrange your chicken salad in a serving dish, topped with crisp bacon, mushrooms and chopped parsley. Serve on a slice of light or dark bread."
+]
+},
+{
+"id": "15-minute-chicken-halloumi-burgers",
+"name": "15-minute chicken & halloumi burgers",
+"meal": "lunch",
+"minutes": 15,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/vdwloy1713225718.jpg",
+"source": "https://www.bbcgoodfood.com/recipes/15-minute-chicken-halloumi-burgers",
+"ingredients": [
+{
+"name": "chicken breasts",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "oil",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "hotsauce",
+"qty": 4.0,
+"unit": "tbsp"
+},
+{
+"name": "lemon juice",
+"qty": 0.5,
+"unit": "each"
+},
+{
+"name": "buns",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "cheese",
+"qty": 8.8,
+"unit": "oz"
+},
+{
+"name": "cabbage",
+"qty": 0.25,
+"unit": "each"
+},
+{
+"name": "mayonnaise",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "sour cream",
+"qty": 4.0,
+"unit": "tbsp"
+},
+{
+"name": "lettuce",
+"qty": 4.0,
+"unit": "leaf"
+},
+{
+"name": "red bell pepper",
+"qty": 2.0,
+"unit": "each"
+}
+],
+"steps": [
+"Put the chicken breasts between two pieces of baking parchment and use a rolling pin to gently bash them until they are approximately 1cm thick. Cut each chicken breast into two even pieces.",
+"If you're using a skillet, heat two frying pans over medium-high heat, with one of them containing oil. Fry the chicken in the oiled pan for 3-4 mins on each side until they are cooked through. Season the chicken, reduce the heat, drizzle in the chile sauce and half of the lemon juice, and cook for an additional 1-2 mins until the sauce is reduced. Remove the chicken from the heat.",
+"If you're using an air-fryer, preheat it to 355°F for 4 mins. Add the chicken to the air-fryer and cook for 12 mins. Drizzle over the chile sauce and half the lemon juice and cook for an additional 1-2 mins until the chicken is cooked through and the sauce is reduced. Remove the chicken and keep it warm.",
+"While the chicken is cooking, toast the buns in the dry skillet for 30 seconds. Transfer them to a plate. If you're using an air fryer, put the buns in the air fryer for 1-2 mins until they are warm. Increase the air fryer temperature to 390°F. Add the halloumi to the air fryer basket and cook for 10 mins, turning halfway through, until it's golden. Toss the cabbage with the mayo and the remaining lemon juice.",
+"Spoon the hummus (or dip of your choice) into the toasted buns, then top with the arugula, chile chicken, halloumi, and peppers. Drizzle with a little more chile sauce, spoon over the cabbage, season with black pepper, and top with the bun lids. Serve with any extra cabbage on the side or a green salad."
+]
+},
+{
+"id": "lasagna-sandwiches",
+"name": "Lasagna Sandwiches",
+"meal": "lunch",
+"minutes": 20,
+"methods": [],
+"servings": 4,
+"tags": [],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/xr0n4r1576788363.jpg",
+"source": "https://www.themealdb.com/meal/52987",
+"ingredients": [
+{
+"name": "sour cream",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "chopped onion",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "dried oregano",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "bread",
+"qty": 8.0,
+"unit": "slice"
+},
+{
+"name": "bacon",
+"qty": 8.0,
+"unit": "slice"
+},
+{
+"name": "tomato",
+"qty": 8.0,
+"unit": "slice"
+},
+{
+"name": "mozzarella",
+"qty": 4.0,
+"unit": "slice"
+},
+{
+"name": "butter",
+"qty": 2.5,
+"unit": "tbsp"
+}
+],
+"steps": [
+"1. In a small bowl, combine the first four ingredients; spread on four slices of bread. Layer with bacon, tomato and cheese; top with remaining bread.",
+"2. In a large skillet or griddle, melt 2 tablespoons butter. Toast sandwiches until lightly browned on both sides and cheese is melted, adding butter if necessary.",
+"Nutrition Facts",
+"1 sandwich: 445 calories, 24g fat (12g saturated fat), 66mg cholesterol, 1094mg sodium, 35g carbohydrate (3g sugars, 2g fiber), 21g protein."
+]
+},
+{
+"id": "classic-potato-salad",
+"name": "Classic Potato Salad",
+"meal": "lunch",
+"minutes": 35,
+"methods": [],
+"servings": 4,
+"tags": [
+"vegetarian"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/5q88l31784664151.jpg",
+"source": "https://denmark.dk/people-and-culture/recipes/potato-salad/",
+"ingredients": [
+{
+"name": "new potatoes",
+"qty": 1.32,
+"unit": "lb"
+},
+{
+"name": "asparagus",
+"qty": 5.3,
+"unit": "oz"
+},
+{
+"name": "chives",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "red onions",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "radish",
+"qty": 8.0,
+"unit": "each"
+},
+{
+"name": "creme fraiche",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "mayonnaise",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "dijon mustard",
+"qty": 2.0,
+"unit": "tsp"
+},
+{
+"name": "sugar",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "apple cider vinegar",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+}
+],
+"steps": [
+"Boil potatoes in lightly salted water for 10 to 12 minutes. Drain water when a potato speared with a fork and lifted out of the water easily glides off the fork and falls back into the pot. Let potatoes stand and cool.",
+"Break off and discard the stringy ends of the asparagus spears, then chop into small pieces. You can pour boiling water over the chopped asparagus and let it soak for 2 minutes if you prefer a less raw taste.",
+"Finely chop chives, red onion and radish.",
+"Stir the dressing ingredients together and season with salt and pepper.",
+"Reserve some of the chives for garnish and combine the rest of the vegetables with the dressing.",
+"Season with salt and pepper, garnish with chives and serve as a side dish.",
+"Tip",
+"When in season, you can add fresh peas to this potato salad"
+]
+},
+{
+"id": "bbq-pork-sloppy-joes",
+"name": "BBQ Pork Sloppy Joes",
+"meal": "dinner",
+"minutes": 30,
+"methods": [
+"one-pot"
+],
+"servings": 4,
+"tags": [
+"pork"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/atd5sh1583188467.jpg",
+"source": "https://www.themealdb.com/meal/52995",
+"ingredients": [
+{
+"name": "potatoes",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "red onions",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic",
+"qty": 2.0,
+"unit": "clove"
+},
+{
+"name": "lime",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "bread",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "pork",
+"qty": 1.0,
+"unit": "lb"
+},
+{
+"name": "barbeque sauce",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "hotsauce",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "tomato ketchup",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "sugar",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "vegetable oil",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+}
+],
+"steps": [
+"1",
+"Preheat oven to 450 degrees. Wash and dry all produce. Cut sweet potatoes into ½-inch-thick wedges. Toss on a baking sheet with a drizzle of oil, salt, and pepper. Roast until browned and tender, 20-25 minutes.",
+"2",
+"Meanwhile, halve and peel onion. Slice as thinly as possible until you have ¼ cup (½ cup for 4 servings); finely chop remaining onion. Peel and finely chop garlic. Halve lime; squeeze juice into a small bowl. Halve buns. Add 1 TBSP butter (2 TBSP for 4) to a separate small microwave-safe bowl; microwave until melted, 30 seconds. Brush onto cut sides of buns.",
+"3",
+"To bowl with lime juice, add sliced onion, ¼ tsp sugar (½ tsp for 4 servings), and a pinch of salt. Stir to combine; set aside to quick-pickle.",
+"4",
+"Heat a drizzle of oil in a large pan over medium-high heat. Add chopped onion and season with salt and pepper. Cook, stirring, until softened, 4-5 minutes. Add garlic and cook until fragrant, 30 seconds more. Add pork and season with salt and pepper. Cook, breaking up meat into pieces, until browned and cooked through, 4-6 minutes.",
+"5",
+"While pork cooks, in a third small bowl, combine BBQ sauce, pickling liquid from onion, 3 TBSP ketchup (6 TBSP for 4 servings), ½ tsp sugar (1 tsp for 4), and ¼ cup water (⅓ cup for 4). Once pork is cooked through, add BBQ sauce mixture to pan. Cook, stirring, until sauce is thickened, 2-3 minutes. Taste and season with salt and pepper.",
+"6",
+"Meanwhile, toast buns in oven or toaster oven until golden, 3-5 minutes. Divide toasted buns between plates and fill with as much BBQ pork as you’d like. Top with pickled onion and hot sauce. Serve with sweet potato wedges on the side."
+]
+},
+{
+"id": "chicken-fajita-mac-and-cheese",
+"name": "Chicken Fajita Mac and Cheese",
+"meal": "dinner",
+"minutes": 35,
+"methods": [
+"one-pot"
+],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/qrqywr1503066605.jpg",
+"source": "http://twistedfood.co.uk/chicken-fajita-mac-n-cheese/",
+"ingredients": [
+{
+"name": "macaroni",
+"qty": 1.1,
+"unit": "lb"
+},
+{
+"name": "chicken stock",
+"qty": 2.0,
+"unit": "cup"
+},
+{
+"name": "heavy cream",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "fajita seasoning",
+"qty": 1.0,
+"unit": "packet"
+},
+{
+"name": "salt",
+"qty": 1.0,
+"unit": "tsp",
+"staple": true
+},
+{
+"name": "chicken breast",
+"qty": 3.0,
+"unit": "each"
+},
+{
+"name": "olive oil",
+"qty": 2.0,
+"unit": "tbsp"
 },
 {
 "name": "onion",
@@ -3751,57 +3292,1118 @@
 "unit": "each"
 },
 {
-"name": "green pepper",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "red pepper",
-"qty": 1.0,
-"unit": "each"
-},
-{
-"name": "celery",
-"qty": 1.0,
+"name": "red bell pepper",
+"qty": 2.0,
 "unit": "each"
 },
 {
 "name": "garlic",
-"qty": 4.0,
+"qty": 2.0,
 "unit": "clove"
 },
 {
-"name": "ground cumin",
-"qty": 1.5,
-"unit": "tsp"
+"name": "cheddar cheese",
+"qty": 1.0,
+"unit": "cup"
 },
 {
-"name": "oregano",
+"name": "parsley",
+"qty": 1,
+"unit": "each"
+}
+],
+"steps": [
+"Fry your onion, peppers and garlic in olive oil until nicely translucent. Make a well in your veg and add your chicken. Add your seasoning and salt. Allow to colour slightly.",
+"Add your cream, stock and macaroni.",
+"Cook on low for 20 minutes. Add your cheeses, stir to combine.",
+"Top with roasted peppers and parsley."
+]
+},
+{
+"id": "kentucky-fried-chicken",
+"name": "Kentucky Fried Chicken",
+"meal": "dinner",
+"minutes": 50,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/40r49m1763197022.jpg",
+"source": "http://www.tablespoon.com/recipes/copycat-kfc-original-style-chicken/97c93d14-9d8c-4bc7-96dc-1e0b37e4fcaa",
+"ingredients": [
+{
+"name": "chicken",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "oil",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "egg white",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "flour",
+"qty": 1.5,
+"unit": "cup"
+},
+{
+"name": "brown sugar",
 "qty": 1.0,
 "unit": "tbsp"
 },
 {
 "name": "salt",
-"qty": 1.5,
-"unit": "tsp",
+"qty": 1.0,
+"unit": "tbsp",
 "staple": true
 },
 {
-"name": "black pepper",
+"name": "paprika",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "onion salt",
 "qty": 2.0,
 "unit": "tsp",
 "staple": true
 },
 {
-"name": "water",
+"name": "chili powder",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "black pepper",
+"qty": 1.0,
+"unit": "tsp",
+"staple": true
+},
+{
+"name": "celery salt",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "sage",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic powder",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "allspice",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "oregano",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "basil",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "marjoram",
+"qty": 1.0,
+"unit": "each"
+}
+],
+"steps": [
+"Preheat fryer to 350°F. Thoroughly mix together all the spice mix ingredients.",
+"Combine spice mix with flour, brown sugar and salt.",
+"Dip chicken pieces in egg white to lightly coat them, then transfer to flour mixture. Turn a few times and make sure the flour mix is really stuck to the chicken. Repeat with all the chicken pieces.",
+"Let chicken pieces rest for 5 minutes so crust has a chance to dry a bit.",
+"Fry chicken in batches. Breasts and wings should take 12-14 minutes, and legs and thighs will need a few more minutes. Chicken pieces are done when a meat thermometer inserted into the thickest part reads 165°F.",
+"Let chicken drain on a few paper towels when it comes out of the fryer. Serve hot."
+]
+},
+{
+"id": "french-onion-chicken-with-roasted-carrot",
+"name": "French Onion Chicken with Roasted Carrots & Mashed Potatoes",
+"meal": "dinner",
+"minutes": 50,
+"methods": [
+"sheet-pan"
+],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/b5ft861583188991.jpg",
+"source": "https://www.themealdb.com/meal/52996",
+"ingredients": [
+{
+"name": "chicken breasts",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "carrots",
+"qty": 12.0,
+"unit": "each"
+},
+{
+"name": "potatoes",
 "qty": 5.0,
-"unit": "cup",
+"unit": "each"
+},
+{
+"name": "onion",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "beef stock",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "mozzarella",
+"qty": 1.5,
+"unit": "cup"
+},
+{
+"name": "sour cream",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "butter",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "sugar",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "vegetable oil",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
 "staple": true
 }
 ],
 "steps": [
-"Add all the ingredients in the Instant pot, Lock the lid on and set the Instant Pot to High Pressure for 35 minutes. Once the beans are done cooking, let the pressure release naturally for 20 minutes before releasing the remaining pressure. Open and serve!",
-"Let the beans get cool completely before saving them in the fridge or freezer."
+"1",
+"Preheat oven to 425 degrees. Wash and dry all produce. Trim, peel, and cut carrots on a diagonal into ¼-inch-thick pieces. Dice potatoes into ½-inch pieces. Halve, peel, and thinly slice onion.",
+"2",
+"Toss carrots on a baking sheet with a drizzle of oil, salt, and pepper. Roast until browned and tender, 15-20 minutes.",
+"3",
+"Meanwhile, place potatoes in a medium pot with enough salted water to cover by 2 inches. Bring to a boil and cook until tender, 12-15 minutes. Drain and return potatoes to pot; cover to keep warm.",
+"4",
+"While potatoes cook, heat a drizzle of oil in a large pan over medium-high heat. Add onion and cook, stirring occasionally, until lightly browned and softened, 8-10 minutes. Sprinkle with 1 tsp sugar (2 tsp for 4 servings). Stir in stock concentrate and 2 TBSP water (¼ cup for 4); season with salt and pepper. Cook until jammy, 2-3 minutes more. Turn off heat; transfer to a small bowl. Wash out pan.",
+"5",
+"Pat chicken dry with paper towels; season all over with salt and pepper. Heat a drizzle of oil in pan used for onion over medium-high heat. Add chicken and cook until browned and cooked through, 5-6 minutes per side. In the last 1-2 minutes of cooking, top with caramelized onion and cheese. Cover pan until cheese melts. (If your pan doesn’t have a lid, cover with a baking sheet!)",
+"6",
+"Heat pot with drained potatoes over low heat; mash with sour cream, 2 TBSP butter (4 TBSP for 4 servings), salt, pepper, and a splash of water (or milk, for extra richness) until smooth. Divide chicken, roasted carrots, and mashed potatoes between plates."
+]
+},
+{
+"id": "soy-glazed-meatloaves-with-wasabi-mashed",
+"name": "Soy-Glazed Meatloaves with Wasabi Mashed Potatoes & Roasted Carrots",
+"meal": "dinner",
+"minutes": 50,
+"methods": [
+"sheet-pan"
+],
+"servings": 4,
+"tags": [
+"beef"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/o2wb6p1581005243.jpg",
+"source": "https://www.themealdb.com/meal/52992",
+"ingredients": [
+{
+"name": "potatoes",
+"qty": 5.0,
+"unit": "each"
+},
+{
+"name": "carrots",
+"qty": 12.0,
+"unit": "each"
+},
+{
+"name": "green onions",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic",
+"qty": 2.0,
+"unit": "clove"
+},
+{
+"name": "bread",
+"qty": 1.0,
+"unit": "slice"
+},
+{
+"name": "garlic powder",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "soy sauce",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "ground beef",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "vegetable oil",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "sugar",
+"qty": 2.0,
+"unit": "tsp"
+},
+{
+"name": "butter",
+"qty": 2.0,
+"unit": "tbsp"
+}
+],
+"steps": [
+"1. Preheat oven to 425 degrees. Wash and dry all produce. Dice potatoes into 1/2-inch pieces. Trim, peel, and cut carrots on a diagonal into 1/2-inch-thick pieces. Trim and thinly slice green onions, separating whites from greens; finely chop whites. Peel and finely chop garlic.",
+"2. In a medium bowl, soak bread with 2 TBSP water (4 TBSP for 4 servings); break up with your hands until pasty. Stir in beef, sriracha, green onions whites, half the garlic, salt (we used 3/4 tsp kosher salt; 11/2 tsp for 4), and pepper. Form into two 1-inch-tall loaves (four loaves for 4). Place on one side of a baking sheet. Toss carrots on empty side of same sheet with a drizzle of oil, salt, and pepper. (For 4, spread meatloaves out across whole sheet and add carrots to a second sheet.) Bake for 20 minutes (we'll glaze the meatloaves then).",
+"3. Meanwhile, place potatoes in a medium pot with enough salted water to cover by 2 inches. Bring to a boil and cook until very",
+"tender, 12-15 minutes. Reserve 1/2 cup potato cooking liquid, then drain. While potatoes cook, in a small bowl, combine soy sauce, garlic powder, 1/4 cup ketchup (1/2 cup for 4 servings), and 2 tsp sugar (4 tsp for 4).",
+"4. Once meatloaves and carrots have baked 20 minutes, remove from oven. Spoon half the ketchup glaze over meatloaves (save",
+"the rest for serving); return to oven until carrots are browned and tender, meatloaves are cooked through, and glaze is tacky, 4-5 minutes more.",
+"5. Meanwhile, melt 2 TBSP butter (4 TBSP for 4 servings) in pot used for potatoes over medium heat. Add remaining garlic and cook",
+"until fragrant, 30 seconds. Add potatoes and 1/4 tsp wasabi. Mash, adding splashes of reserved potato cooking liquid as necessary until smooth. Season with salt and pepper. (If you like things spicy, stir in more wasabi!)",
+"6. Divide meatloaves, mashed potatoes, and roasted carrots between plates. Sprinkle with green onions greens and serve with remaining ketchup glaze on the side for dipping."
+]
+},
+{
+"id": "turkey-meatloaf",
+"name": "Turkey Meatloaf",
+"meal": "dinner",
+"minutes": 70,
+"methods": [],
+"servings": 4,
+"tags": [],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/ypuxtw1511297463.jpg",
+"source": "https://www.bbcgoodfood.com/recipes/turkey-meatloaf",
+"ingredients": [
+{
+"name": "olive oil",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "onion",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic",
+"qty": 1.0,
+"unit": "clove"
+},
+{
+"name": "worcestershire sauce",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "tomato paste",
+"qty": 3.0,
+"unit": "tsp"
+},
+{
+"name": "ground turkey",
+"qty": 1.1,
+"unit": "lb"
+},
+{
+"name": "eggs",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "breadcrumbs",
+"qty": 3.0,
+"unit": "oz"
+},
+{
+"name": "barbeque sauce",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "cannellini beans",
+"qty": 1.76,
+"unit": "lb"
+},
+{
+"name": "parsley",
+"qty": 2.0,
+"unit": "tbsp"
+}
+],
+"steps": [
+"Heat oven to 355°F. Heat the oil in a large skillet and cook the onion for 8-10 mins until softened. Add the garlic, Worcestershire sauce and 2 tsp tomato purée, and stir until combined. Set aside to cool.",
+"Put the ground turkey, egg, breadcrumbs and cooled onion mix in a large bowl and season well. Mix everything to combine, then shape into a rectangular loaf and place in a large roasting can. Spread 2 tbsp barbecue sauce over the meatloaf and bake for 30 mins.",
+"Meanwhile, drain 1 can of beans only, then pour both cans into a large bowl. Add the remaining barbecue sauce and tomato purée. Season and set aside.",
+"When the meatloaf has had its initial cooking time, scatter the beans around the outside and bake for 15 mins more until the meatloaf is cooked through and the beans are piping hot. Scatter over the parsley and serve the meatloaf in slices."
+]
+},
+{
+"id": "spaghetti-bolognese",
+"name": "Spaghetti Bolognese",
+"meal": "dinner",
+"minutes": 45,
+"methods": [
+"one-pot"
+],
+"servings": 4,
+"tags": [
+"beef"
+],
+"cuisine": "Italian",
+"image": "https://www.themealdb.com/images/media/meals/sutysw1468247559.jpg",
+"source": "https://www.themealdb.com/meal/52770",
+"ingredients": [
+{
+"name": "onions",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "olive oil",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "garlic",
+"qty": 1.0,
+"unit": "clove"
+},
+{
+"name": "lean ground beef",
+"qty": 1.1,
+"unit": "lb"
+},
+{
+"name": "mushrooms",
+"qty": 3.2,
+"unit": "oz"
+},
+{
+"name": "dried oregano",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "tomatoes",
+"qty": 0.88,
+"unit": "lb"
+},
+{
+"name": "hot beef stock",
+"qty": 1.25,
+"unit": "cup"
+},
+{
+"name": "tomato paste",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "worcestershire sauce",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "spaghetti",
+"qty": 0.77,
+"unit": "lb"
+},
+{
+"name": "parmesan",
+"qty": 1,
+"unit": "each"
+}
+],
+"steps": [
+"Put the onion and oil in a large pan and fry over a fairly high heat for 3-4 mins. Add the garlic and ground beef and fry until they both brown. Add the mushrooms and herbs, and cook for another couple of mins.",
+"Stir in the tomatoes, beef stock, tomato ketchup or purée, Worcestershire sauce and seasoning. Bring to the boil, then reduce the heat, cover and simmer, stirring occasionally, for 30 mins.",
+"Meanwhile, cook the spaghetti in a large pan of boiling, salted water, according to packet instructions. Drain well, run hot water through it, put it back in the pan and add a dash of olive oil, if you like, then stir in the meat sauce. Serve in hot bowls and hand round Parmesan cheese, for sprinkling on top."
+]
+},
+{
+"id": "teriyaki-chicken-casserole",
+"name": "Teriyaki Chicken Casserole",
+"meal": "dinner",
+"minutes": 50,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "Japanese",
+"image": "https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg",
+"source": "https://www.themealdb.com/meal/52772",
+"ingredients": [
+{
+"name": "soy sauce",
+"qty": 3.0,
+"unit": "each"
+},
+{
+"name": "water",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "brown sugar",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "ground ginger",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "minced garlic",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "cornstarch",
+"qty": 4.0,
+"unit": "tbsp"
+},
+{
+"name": "chicken breasts",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "stir-fry vegetables",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "brown rice",
+"qty": 3.0,
+"unit": "cup"
+}
+],
+"steps": [
+"Preheat oven to 350° F. Spray a 9x13-inch baking pan with non-stick spray.",
+"Combine soy sauce, ½ cup water, brown sugar, ginger and garlic in a small saucepan and cover. Bring to a boil over medium heat. Remove lid and cook for one minute once boiling.",
+"Meanwhile, stir together the corn starch and 2 tablespoons of water in a separate dish until smooth. Once sauce is boiling, add mixture to the saucepan and stir to combine. Cook until the sauce starts to thicken then remove from heat.",
+"Place the chicken breasts in the prepared pan. Pour one cup of the sauce over top of chicken. Place chicken in oven and bake 35 minutes or until cooked through. Remove from oven and shred chicken in the dish using two forks.",
+"*Meanwhile, steam or cook the vegetables according to package directions.",
+"Add the cooked vegetables and rice to the casserole dish with the chicken. Add most of the remaining sauce, reserving a bit to drizzle over the top when serving. Gently toss everything together in the casserole dish until combined. Return to oven and cook 15 minutes. Remove from oven and let stand 5 minutes before serving. Drizzle each serving with remaining sauce. Enjoy!"
+]
+},
+{
+"id": "chicken-alfredo-primavera",
+"name": "Chicken Alfredo Primavera",
+"meal": "dinner",
+"minutes": 35,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "Italian",
+"image": "https://www.themealdb.com/images/media/meals/syqypv1486981727.jpg",
+"source": "https://www.themealdb.com/meal/52796",
+"ingredients": [
+{
+"name": "butter",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "olive oil",
+"qty": 3.0,
+"unit": "tbsp"
+},
+{
+"name": "chicken",
+"qty": 5.0,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1.0,
+"unit": "tsp",
+"staple": true
+},
+{
+"name": "squash",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "broccoli",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "mushrooms",
+"qty": 8.0,
+"unit": "each"
+},
+{
+"name": "pepper",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "onion",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic",
+"qty": 3.0,
+"unit": "clove"
+},
+{
+"name": "red pepper flakes",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "white wine",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "milk",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "heavy cream",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "parmesan cheese",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "bowtie pasta",
+"qty": 16.0,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "parsley",
+"qty": 1,
+"unit": "each"
+}
+],
+"steps": [
+"Heat 1 tablespoon of butter and 2 tablespoons of olive oil in a large skillet over medium-high heat. Season both sides of each chicken breast with seasoned salt and a pinch of pepper. Add the chicken to the skillet and cook for 5-7 minutes on each side, or until cooked through.  While the chicken is cooking, bring a large pot of water to a boil. Season the boiling water with a few generous pinches of kosher salt. Add the pasta and give it a stir. Cook, stirring occasionally, until al dente, about 12 minutes. Reserve 1/2 cup of  pasta water before draining the pasta.  Remove the chicken from the pan and transfer it to a cutting board; allow it to rest. Turn the heat down to medium and dd the remaining 1 tablespoon of butter and olive oil to the same pan you used to cook the chicken. Add the veggies (minus the garlic) and red pepper flakes to the pan and stir to coat with the oil and butter (refrain from seasoning with salt until the veggies are finished browning). Cook, stirring often, until the veggies are tender, about 5 minutes. Add the garlic and a generous pinch of salt and pepper to the pan and cook for 1 minute.  Deglaze the pan with the white wine. Continue to cook until the wine has reduced by half, about 3 minutes. Stir in the milk, heavy cream, and reserved pasta water. Bring the mixture to a gentle boil and allow to simmer and reduce for 2-3 minutes. Turn off the heat and add the Parmesan cheese and cooked pasta. Season with salt and pepper to taste. Garnish with Parmesan cheese and chopped parsley, if desired."
+]
+},
+{
+"id": "stuffed-bell-peppers-with-quinoa-and-bla",
+"name": "Stuffed Bell Peppers with Quinoa and Black Beans",
+"meal": "dinner",
+"minutes": 50,
+"methods": [],
+"servings": 4,
+"tags": [
+"vegetarian"
+],
+"cuisine": "Mexican",
+"image": "https://www.themealdb.com/images/media/meals/b66myb1683207208.jpg",
+"source": "https://www.themealdb.com/meal/53067",
+"ingredients": [
+{
+"name": "green bell pepper",
+"qty": 4.0,
+"unit": "each"
+},
+{
+"name": "olive oil",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "onion",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "garlic",
+"qty": 2.0,
+"unit": "clove"
+},
+{
+"name": "quinoa",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "black beans",
+"qty": 1.0,
+"unit": "can"
+},
+{
+"name": "sweetcorn",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "diced tomatoes",
+"qty": 1.0,
+"unit": "can"
+},
+{
+"name": "cumin",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "chili powder",
+"qty": 0.5,
+"unit": "tsp"
+},
+{
+"name": "smoked paprika",
+"qty": 0.5,
+"unit": "tsp"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "shredded mexican cheese",
+"qty": 1.5,
+"unit": "cup"
+},
+{
+"name": "cilantro",
+"qty": 1,
+"unit": "each"
+}
+],
+"steps": [
+"1. Preheat your oven to 375°F (375°F). Lightly grease a 9x13-inch baking dish or a similar-sized casserole dish.",
+"2. Place the bell pepper halves in the prepared baking dish, cut side up. Bake for 15-20 minutes, or until slightly softened.",
+"3. While the bell peppers are baking, prepare the filling. In a large skillet, heat the olive oil over medium heat. Add the chopped onion, and cook for 3-4 minutes, until softened. Add the garlic, and cook for another 1 minute, until fragrant.",
+"4. Stir in the cooked quinoa, black beans, corn, diced tomatoes, ground cumin, chili powder, smoked paprika, salt, and pepper. Cook for 5-7 minutes, until heated through. Remove the skillet from heat, and stir in 1 cup of the shredded cheese, if using.",
+"5. Remove the bell peppers from the oven, and carefully stuff each pepper half with the quinoa and black bean mixture. Top the stuffed peppers with the remaining 1/2 cup of shredded cheese, if using.",
+"6. Return the stuffed peppers to the oven, and bake for another 15-20 minutes, until the cheese is melted and the peppers are tender.",
+"7. Remove from the oven, and allow the stuffed peppers to cool for 5 minutes before serving. Garnish with fresh chopped cilantro."
+]
+},
+{
+"id": "general-tsos-chicken",
+"name": "General Tsos Chicken",
+"meal": "dinner",
+"minutes": 35,
+"methods": [],
+"servings": 4,
+"tags": [
+"chicken"
+],
+"cuisine": "Chinese",
+"image": "https://www.themealdb.com/images/media/meals/1529444113.jpg",
+"source": "https://www.skinnytaste.com/general-tsos-chicken/",
+"ingredients": [
+{
+"name": "chicken breast",
+"qty": 1.5,
+"unit": "each"
+},
+{
+"name": "all-purpose flour",
+"qty": 3.0,
+"unit": "each"
+},
+{
+"name": "egg",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "starch",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "baking powder",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "salt",
+"qty": 1.0,
+"unit": "tsp",
+"staple": true
+},
+{
+"name": "onion salt",
+"qty": 1.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "garlic powder",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "water",
+"qty": 3.0,
+"unit": "each",
+"staple": true
+},
+{
+"name": "chicken stock",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "duck sauce",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "soy sauce",
+"qty": 3.0,
+"unit": "tbsp"
+},
+{
+"name": "honey",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "rice vinegar",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "sesame seed oil",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "gochujang",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "starch",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "garlic",
+"qty": 1.0,
+"unit": "clove"
+},
+{
+"name": "green onions",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "ginger",
+"qty": 1.0,
+"unit": "tsp"
+}
+],
+"steps": [
+"DIRECTIONS:",
+"STEP 1 - SAUCE",
+"In a bowl, add 2 Cups of water, 2 Tablespoon soy sauce, 2 Tablespoon white vinegar, sherry cooking wine, 1/4 Teaspoon white pepper, minced ginger, minced garlic, hot pepper, ketchup, hoisin sauce, and sugar.",
+"Mix together well and set aside.",
+"STEP 2 - MARINATING THE CHICKEN",
+"In a bowl, add the chicken, 1 pinch of salt, 1 pinch of white pepper, 2 egg whites, and 3 Tablespoon of corn starch",
+"STEP 3 - DEEP FRY THE CHICKEN",
+"Deep fry the chicken at 350 degrees for 3-4 minutes or until it is golden brown and loosen up the chicken so that they don't stick together.",
+"Set the chicken aside.",
+"STEP 4 - STIR FRY",
+"Add the sauce to the wok and then the broccoli and wait until it is boiling.",
+"To thicken the sauce, whisk together 2 Tablespoon of cornstarch and 4 Tablespoon of water in a bowl and slowly add to your stir-fry until it's the right thickness.",
+"Next add in the chicken and stir-fry for a minute and serve on a plate"
+]
+},
+{
+"id": "beef-lo-mein",
+"name": "Beef Lo Mein",
+"meal": "dinner",
+"minutes": 25,
+"methods": [
+"one-pot"
+],
+"servings": 4,
+"tags": [
+"beef"
+],
+"cuisine": "Chinese",
+"image": "https://www.themealdb.com/images/media/meals/1529444830.jpg",
+"source": "https://sueandgambo.com/pages/beef-lo-mein",
+"ingredients": [
+{
+"name": "beef",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "salt",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "sesame seed oil",
+"qty": 2.0,
+"unit": "tsp"
+},
+{
+"name": "egg",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "starch",
+"qty": 3.0,
+"unit": "tbsp"
+},
+{
+"name": "oil",
+"qty": 5.0,
+"unit": "tbsp"
+},
+{
+"name": "noodles",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "onion",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "minced garlic",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "ginger",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "bean sprouts",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "mushrooms",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "water",
+"qty": 1.0,
+"unit": "cup",
+"staple": true
+},
+{
+"name": "oyster sauce",
+"qty": 1.0,
+"unit": "tbsp"
+},
+{
+"name": "sugar",
+"qty": 1.0,
+"unit": "tsp"
+},
+{
+"name": "soy sauce",
+"qty": 1.0,
+"unit": "tsp"
+}
+],
+"steps": [
+"STEP 1 - MARINATING THE BEEF",
+"In a bowl, add the beef, salt, 1 pinch white pepper, 1 Teaspoon sesame seed oil, 1/2 egg, corn starch,1 Tablespoon of oil and mix together.",
+"STEP 2 - BOILING THE THE NOODLES",
+"In a 6 qt pot add your noodles to boiling water until the noodles are submerged and boil on high heat for 10 seconds. After your noodles is done boiling strain and cool with cold water.",
+"STEP 3 - STIR FRY",
+"Add 2 Tablespoons of oil, beef and cook on high heat untill beef is medium cooked.",
+"Set the cooked beef aside",
+"In a wok add 2 Tablespoon of oil, onions, minced garlic, minced ginger, bean sprouts, mushrooms, peapods and 1.5 cups of water or until the vegetables are submerged in water.",
+"Add the noodles to wok",
+"To make the sauce, add oyster sauce, 1 pinch white pepper, 1 teaspoon sesame seed oil, sugar, and 1 Teaspoon of soy sauce.",
+"Next add the beef to wok and stir-fry"
+]
+},
+{
+"id": "big-mac",
+"name": "Big Mac",
+"meal": "dinner",
+"minutes": 30,
+"methods": [],
+"servings": 4,
+"tags": [
+"beef"
+],
+"cuisine": "American",
+"image": "https://www.themealdb.com/images/media/meals/urzj1d1587670726.jpg",
+"source": "https://www.delicious.com.au/recipes/finally-recipe-worlds-top-selling-burger-big-mac/5221ee4a-279e-4a0b-8629-f442dc46822e",
+"ingredients": [
+{
+"name": "ground beef",
+"qty": 0.88,
+"unit": "lb"
+},
+{
+"name": "olive oil",
+"qty": 2.0,
+"unit": "tbsp"
+},
+{
+"name": "sesame seed burger buns",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "onion",
+"qty": 1,
+"unit": "each"
+},
+{
+"name": "iceberg lettuce",
+"qty": 1.0,
+"unit": "each"
+},
+{
+"name": "cheese",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "dill pickles",
+"qty": 2.0,
+"unit": "each"
+},
+{
+"name": "mayonnaise",
+"qty": 1.0,
+"unit": "cup"
+},
+{
+"name": "white wine vinegar",
+"qty": 2.0,
+"unit": "tsp"
+},
+{
+"name": "pepper",
+"qty": 1,
+"unit": "each",
+"staple": true
+},
+{
+"name": "mustard",
+"qty": 2.0,
+"unit": "tsp"
+},
+{
+"name": "onion salt",
+"qty": 1.5,
+"unit": "tsp",
+"staple": true
+},
+{
+"name": "garlic powder",
+"qty": 1.5,
+"unit": "tsp"
+},
+{
+"name": "paprika",
+"qty": 1.0,
+"unit": "each"
+}
+],
+"steps": [
+"For the Big Mac sauce, combine all the ingredients in a bowl, season with salt and chill until ready to use.",
+"2. To make the patties, season the ground beef with salt and pepper and form into 4 balls using about 1/3 cup ground beef each. Place each onto a square of baking paper and flatten to form into four x 15cm circles. Heat oil in a large frypan over high heat. In 2 batches, cook beef patties for 1-2 minutes each side until lightly charred and cooked through. Remove from heat and keep warm. Repeat with remaining two patties.",
+"3. Carefully slice each burger bun into three acrossways, then lightly toast.",
+"4. To assemble the burgers, spread a little Big Mac sauce over the bottom base. Top with some chopped onion, shredded lettuce, slice of cheese, beef patty and some pickle slices. Top with the middle bun layer, and spread with more Big Mac sauce, onion, lettuce, pickles, beef patty and then finish with more sauce. Top with burger lid to serve.",
+"5. After waiting half an hour for your food to settle, go for a jog."
 ]
 }
 ]

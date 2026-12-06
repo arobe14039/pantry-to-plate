@@ -1,5 +1,5 @@
 name: Pantry & Plate
-version: "0.1.3"
+version: "0.1.4"
 slug: meal_planner
 description: Weekly meal planner with pantry tracking and DoorDash grocery ordering via dd-cli.
 image: "ghcr.io/arobe14039/pantry-to-plate"
@@ -23,7 +23,9 @@ options:
   dd_cli_access_token: ""
   dd_cli_path: "/share/dd-cli"
   test_mode: false
+  auto_update_dd_cli: true
 schema:
   dd_cli_access_token: password?
   dd_cli_path: str
   test_mode: bool
+  auto_update_dd_cli: bool

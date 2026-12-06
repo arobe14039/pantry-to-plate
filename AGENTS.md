@@ -35,7 +35,7 @@ use the editor.
 - DoorDash access only through src/lib/doordash.server.ts, following dd-cli v0.2.6 `--help` (build-grocery-list -> cart add-items -> order preview -> order submit --cart-uuid --tip-cents --yes -> order status). Every tool command needs --intent (auth status does not). Mock mode returns fixtures shaped like the real responses so parsing is exercised in the preview.
 - order submit has no idempotency: mark the order "submitting" inside updateData before calling it, and never auto-retry a timed-out submit.
 - Pantry is stocked only once DoorDash reports the order placed (Order.stocked guards it).
-- Release tarballs hold dd-cli-v<ver>-linux-amd64 plus _internal/; run.sh extracts the .tar.gz from /share/dd-cli into /data/dd-cli and keeps them together.
+- dd-cli install: dd-update.sh puts each release in /data/dd-cli/<tag>/ (with its _internal/) and swaps the /data/dd-cli/current symlink, which DD_CLI_PATH points at, so daily updates apply without restarting. A tarball in /share/dd-cli pins that version and turns auto-update off.
 - Orders need two user approvals (list, then price preview) before `order submit`; never auto-submit.
 - Notifications go through the HA Supervisor API (src/lib/ha.server.ts); the reminder loop in run.sh calls /api/public/tick with a per-boot TICK_SECRET.
 - Add-on Docker build sets ADDON_BUILD=1 so vite.config.ts targets the nitro node-server preset.

@@ -18,12 +18,10 @@ To ship an update, raise `version` in `meal_planner/config.yaml`; Home Assistant
 
 ## Connect DoorDash
 DoorDash CLI is waitlist-only; your DoorDash account must be approved for it.
-1. Download `dd-cli-v<version>-linux-amd64.tar.gz` from
-   https://github.com/doordash-oss/doordash-cli/releases and copy the **.tar.gz as is** into
-   the `share/dd-cli/` folder (Samba share or File editor add-on). The add-on unpacks it.
-   To upgrade, drop in a newer .tar.gz and restart.
-   Restart the add-on; the log shows `Using dd-cli at ... (version ...)`. Without the CLI the app
-   runs in test mode.
+1. Nothing to download: the add-on installs the latest DoorDash CLI from GitHub on start and checks
+   for a new version once a day (option `auto_update_dd_cli`). The log shows `Using dd-cli ...`.
+   To pin a version instead, copy a `dd-cli-v<version>-linux-amd64.tar.gz` release file into
+   `share/dd-cli/`; while it is there, automatic updates are off. Without the CLI the app runs in test mode.
 2. In the app, open **Settings → DoorDash → Sign in to DoorDash**. Sign in on the DoorDash page that
    opens, then copy the address of the "localhost refused to connect" page it lands on and paste it
    back into the app. Nothing needs to go in the add-on's Configuration.
